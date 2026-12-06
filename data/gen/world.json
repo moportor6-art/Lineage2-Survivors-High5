@@ -1,0 +1,74 @@
+{
+ "crop": [
+  1300,
+  560
+ ],
+ "scale": 0.5,
+ "px_per_tile": 256,
+ "offset": [
+  9.5,
+  7.5
+ ],
+ "size": [
+  1500,
+  1768
+ ],
+ "zones": {
+  "talking_island": {
+   "masks": [
+    "talking_island_m1.png",
+    "talking_island_m2.png",
+    "talking_island_m3.png"
+   ],
+   "base": "respgrass02",
+   "layers": [
+    "respgrass01",
+    "7thgrass01",
+    "respgrass08",
+    "respgrass10",
+    "respgrass09",
+    "respgrass03",
+    "SC_RiverBed",
+    "spdstoneside",
+    "respTR"
+   ],
+   "sea": true,
+   "start": [
+    441.5,
+    429.5
+   ],
+   "map": [
+    237.1875,
+    1629.6875
+   ]
+  },
+  "ruins_of_agony": {
+   "masks": [
+    "ruins_of_agony_m1.png",
+    "ruins_of_agony_m2.png",
+    "ruins_of_agony_m3.png"
+   ],
+   "base": "AW-Cr_Earth",
+   "layers": [
+    "MossyGrit",
+    "Clover2",
+    "AW-GreenRocks1",
+    "SC-SlateRockGrass",
+    "river_basin5",
+    "RockWall2",
+    "SC-SlateRock",
+    "SC-SlateRock2",
+    "SC_RiverBed"
+   ],
+   "sea": false,
+   "start": [
+    759.0,
+    767.0
+   ],
+   "map": [
+    404.875,
+    1159.875
+   ]
+  }
+ }
+}

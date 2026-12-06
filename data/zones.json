@@ -1,35 +1,333 @@
 {
-  "talking_island": {
-    "name": "Isla Parlante",
-    "ground": "#2e4527",
-    "ground_alt": "#2a3f24",
-    "duration": 600,
-    "waves": [
-      {"from": 0,   "to": 90,   "rate": 1.3, "max": 45,  "npcs": [20545, 20481, 18342, 20432]},
-      {"from": 90,  "to": 180,  "rate": 1.9, "max": 75,  "npcs": [20545, 20544, 20120, 18342, 20003]},
-      {"from": 180, "to": 300,  "rate": 2.6, "max": 110, "npcs": [20544, 20120, 20003, 20004, 20130]},
-      {"from": 300, "to": 420,  "rate": 3.3, "max": 150, "npcs": [20130, 20006, 20004, 20132]},
-      {"from": 420, "to": 540,  "rate": 4.0, "max": 190, "npcs": [20006, 20132, 20093, 20130]},
-      {"from": 540, "to": 9999, "rate": 4.8, "max": 230, "npcs": [20132, 20093, 20025, 20006]}
-    ],
-    "miniboss": {"at": 300, "npc": 27002, "hp_mult": 12, "atk_mult": 1.6},
-    "boss": {"at": 600, "npc": 20342, "hp_mult": 22, "atk_mult": 1.8},
-    "loot_chance": 0.006,
-    "look": {
-      "Young Keltir": ["beast", "#b07a4a", "fox_Death"],
-      "Bearded Keltir": ["beast", "#9a6a3e", "fox_Death"],
-      "Elder Keltir": ["beast", "#7a5230", "fox_Death"],
-      "Gremlin": ["imp", "#6fbf4f", "gremlin_death"],
-      "Elpy": ["beast", "#e8e0c8", "rabbit_Death"],
-      "Wolf": ["beast", "#8a8a90", "werewolf_Death"],
-      "Goblin": ["imp", "#7d9a3a", "gremlin_death"],
-      "Imp": ["imp", "#a04a3a", "gremlin_death"],
-      "Orc": ["humanoid", "#5f8f3a", "orc_Death"],
-      "Orc Archer": ["humanoid", "#7a9a4a", "orc_archer_death"],
-      "Werewolf": ["beast", "#6a6a78", "werewolf_Death"],
-      "Orc Fighter": ["humanoid", "#3f6f2a", "orc_Death"],
-      "Lesser Dark Horror": ["imp", "#4a3a6a", "gremlin_death"],
-      "Werewolf Chieftain": ["beast", "#4a4a5a", "werewolf_Death"]
-    }
+ "talking_island": {
+  "name": "Isla Parlante",
+  "ground": "#2e4527",
+  "ground_alt": "#2a3f24",
+  "duration": 600,
+  "waves": [
+   {
+    "from": 0,
+    "to": 90,
+    "rate": 1.3,
+    "max": 45,
+    "npcs": [
+     20545,
+     20481,
+     18342,
+     20432
+    ]
+   },
+   {
+    "from": 90,
+    "to": 180,
+    "rate": 1.9,
+    "max": 75,
+    "npcs": [
+     20545,
+     20544,
+     20120,
+     18342,
+     20003
+    ]
+   },
+   {
+    "from": 180,
+    "to": 300,
+    "rate": 2.6,
+    "max": 110,
+    "npcs": [
+     20544,
+     20120,
+     20003,
+     20004,
+     20130
+    ]
+   },
+   {
+    "from": 300,
+    "to": 420,
+    "rate": 3.3,
+    "max": 150,
+    "npcs": [
+     20130,
+     20006,
+     20004,
+     20132
+    ]
+   },
+   {
+    "from": 420,
+    "to": 540,
+    "rate": 4.0,
+    "max": 190,
+    "npcs": [
+     20006,
+     20132,
+     20093,
+     20130
+    ]
+   },
+   {
+    "from": 540,
+    "to": 9999,
+    "rate": 4.8,
+    "max": 230,
+    "npcs": [
+     20132,
+     20093,
+     20025,
+     20006
+    ]
+   }
+  ],
+  "miniboss": {
+   "at": 300,
+   "npc": 27002,
+   "hp_mult": 12,
+   "atk_mult": 1.6
+  },
+  "boss": {
+   "at": 600,
+   "npc": 20342,
+   "hp_mult": 22,
+   "atk_mult": 1.8
+  },
+  "loot_chance": 0.006,
+  "look": {
+   "Young Keltir": [
+    "beast",
+    "#b07a4a",
+    "fox_Death"
+   ],
+   "Bearded Keltir": [
+    "beast",
+    "#9a6a3e",
+    "fox_Death"
+   ],
+   "Elder Keltir": [
+    "beast",
+    "#7a5230",
+    "fox_Death"
+   ],
+   "Gremlin": [
+    "imp",
+    "#6fbf4f",
+    "gremlin_death"
+   ],
+   "Elpy": [
+    "beast",
+    "#e8e0c8",
+    "rabbit_Death"
+   ],
+   "Wolf": [
+    "beast",
+    "#8a8a90",
+    "werewolf_Death"
+   ],
+   "Goblin": [
+    "imp",
+    "#7d9a3a",
+    "gremlin_death"
+   ],
+   "Imp": [
+    "imp",
+    "#a04a3a",
+    "gremlin_death"
+   ],
+   "Orc": [
+    "humanoid",
+    "#5f8f3a",
+    "orc_Death"
+   ],
+   "Orc Archer": [
+    "humanoid",
+    "#7a9a4a",
+    "orc_archer_death"
+   ],
+   "Werewolf": [
+    "beast",
+    "#6a6a78",
+    "werewolf_Death"
+   ],
+   "Orc Fighter": [
+    "humanoid",
+    "#3f6f2a",
+    "orc_Death"
+   ],
+   "Lesser Dark Horror": [
+    "imp",
+    "#4a3a6a",
+    "gremlin_death"
+   ],
+   "Werewolf Chieftain": [
+    "beast",
+    "#4a4a5a",
+    "werewolf_Death"
+   ]
+  },
+  "terrain": "talking_island",
+  "levels": [
+   1,
+   15
+  ],
+  "desc": "Keltirs, Gremlins, Orcos y Werewolves. Jefe: Werewolf Chieftain."
+ },
+ "ruins_of_agony": {
+  "name": "Ruins of Agony",
+  "terrain": "ruins_of_agony",
+  "levels": [
+   15,
+   25
+  ],
+  "duration": 600,
+  "desc": "Ruinas malditas de Gludio: zombis, Spartoi y horrores. Jefe: Zombie Lord Crowl.",
+  "waves": [
+   {
+    "from": 0,
+    "to": 90,
+    "rate": 1.4,
+    "max": 50,
+    "npcs": [
+     20026,
+     20029,
+     20506,
+     20105
+    ]
+   },
+   {
+    "from": 90,
+    "to": 180,
+    "rate": 2.0,
+    "max": 80,
+    "npcs": [
+     20026,
+     20029,
+     20105,
+     20033,
+     20506
+    ]
+   },
+   {
+    "from": 180,
+    "to": 300,
+    "rate": 2.7,
+    "max": 115,
+    "npcs": [
+     20033,
+     20105,
+     20505,
+     20054,
+     20506
+    ]
+   },
+   {
+    "from": 300,
+    "to": 420,
+    "rate": 3.4,
+    "max": 155,
+    "npcs": [
+     20054,
+     20505,
+     20507,
+     20033
+    ]
+   },
+   {
+    "from": 420,
+    "to": 540,
+    "rate": 4.1,
+    "max": 195,
+    "npcs": [
+     20054,
+     20060,
+     20507,
+     20505
+    ]
+   },
+   {
+    "from": 540,
+    "to": 9999,
+    "rate": 4.9,
+    "max": 235,
+    "npcs": [
+     20060,
+     20054,
+     20507,
+     20505
+    ]
+   }
+  ],
+  "miniboss": {
+   "at": 300,
+   "npc": 25375,
+   "hp_mult": 0.025,
+   "atk_mult": 0.9,
+   "raid": true
+  },
+  "boss": {
+   "at": 600,
+   "npc": 25149,
+   "hp_mult": 0.04,
+   "atk_mult": 0.9,
+   "raid": true
+  },
+  "loot_chance": 0.007,
+  "look": {
+   "Ruin Zombie": [
+    "humanoid",
+    "#6a7a5a",
+    "zombie_Death"
+   ],
+   "Ruin Zombie Leader": [
+    "humanoid",
+    "#4f5f3f",
+    "zombie_Death"
+   ],
+   "Ruin Imp": [
+    "imp",
+    "#8a3a2a",
+    "imp_Death"
+   ],
+   "Ruin Imp Elder": [
+    "imp",
+    "#6a2a1a",
+    "imp_Death"
+   ],
+   "Dark Horror": [
+    "imp",
+    "#3a2a4a",
+    "dark_horror_Death"
+   ],
+   "Shade Horror": [
+    "imp",
+    "#2a2a3a",
+    "dark_horror_Death"
+   ],
+   "Ruin Bat": [
+    "imp",
+    "#4a3a3a",
+    "vamp_bat_death"
+   ],
+   "Ruin Spartoi": [
+    "humanoid",
+    "#cfc8b0",
+    "spartoi_Death"
+   ],
+   "Raging Spartoi": [
+    "humanoid",
+    "#e0d0a8",
+    "spartoi_Death"
+   ],
+   "Zombie Lord Ferkel": [
+    "humanoid",
+    "#3f4f2f",
+    "zombie_Death"
+   ],
+   "Zombie Lord Crowl": [
+    "humanoid",
+    "#2f3f1f",
+    "zombie_Death"
+   ]
   }
+ }
 }

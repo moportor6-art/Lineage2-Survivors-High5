@@ -22,8 +22,9 @@ var items: Dictionary = {}
 var npcs: Dictionary = {}
 var tables: Dictionary = {}
 var zones: Dictionary = {}
+var world: Dictionary = {}
 var save: Dictionary = {}
-var settings: Dictionary = {"music": true, "sfx": true}
+var settings: Dictionary = {"music": true, "sfx": true, "camera": 0}
 var VERSION: String = str(ProjectSettings.get_setting("application/config/version", "0.0"))
 var _icon_cache: Dictionary = {}
 var _stats_cache: Dictionary = {}
@@ -37,6 +38,7 @@ func _ready() -> void:
 	npcs = _load_json("res://data/gen/npcs.json")
 	tables = _load_json("res://data/gen/tables.json")
 	zones = _load_json("res://data/zones.json")
+	world = _load_json("res://data/gen/world.json")
 	_setup_input()
 	_load_settings()
 	load_game()
@@ -278,7 +280,8 @@ func auto_equip_if_better(item_id: String, do_save: bool = true) -> bool:
 	var it: Dictionary = items[item_id]
 	var slot := slot_for(item_id)
 	var cur: String = save["equip"].get(slot, "")
-	if slot == "weapon" and cur != "" and items[cur]["wtype"] != it["wtype"]:
+	# cambia de tipo de arma solo si la nueva es claramente mejor (25% más)
+	if slot == "weapon" and cur != "" and items[cur]["wtype"] != it["wtype"] and item_value(item_id) < item_value(cur) * 1.25:
 		return false
 	if slot == "shield":
 		var w: String = save["equip"].get("weapon", "")

@@ -97,7 +97,13 @@ func _process(delta: float) -> void:
 	var input: Vector2 = battle.hud.get_move_vector()
 	if battle.autopilot:
 		input = battle.autopilot_vector()
-	position += input * stats["speed"] * SPEED_PX * delta
+	var step: Vector2 = input * stats["speed"] * SPEED_PX * delta
+	if battle.is_land(position + step):
+		position += step
+	elif battle.is_land(position + Vector2(step.x, 0)):
+		position.x += step.x
+	elif battle.is_land(position + Vector2(0, step.y)):
+		position.y += step.y
 	if input.length() > 0.1:
 		facing = input.normalized()
 		walk += delta * 12.0

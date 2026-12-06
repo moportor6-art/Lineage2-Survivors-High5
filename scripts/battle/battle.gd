@@ -28,6 +28,12 @@ var player: Node2D
 var hud: CanvasLayer
 var cam: Camera2D
 var ground: Node2D
+var ground_rect: ColorRect = null
+var terrain: Dictionary = {}
+var mask_imgs: Array = []
+const MASK_PX := 10.0   # píxeles del mundo por píxel de la máscara de terreno
+const CAMERA_MODES := ["Centrada", "Suave", "Adelantada", "Cerca", "Lejos", "Inclinada"]
+var cam_offset := Vector2.ZERO
 var drops_layer: Node2D
 var enemy_layer: Node2D
 var top_layer: Node2D
@@ -65,6 +71,7 @@ func _ready() -> void:
 	ground = Node2D.new()
 	ground.draw.connect(_draw_ground)
 	add_child(ground)
+	_setup_terrain()
 	drops_layer = Node2D.new()
 	drops_layer.draw.connect(_draw_drops)
 	add_child(drops_layer)
@@ -81,9 +88,10 @@ func _ready() -> void:
 	player.setup(self)
 	player.invincible = args.get("invincible", false)
 	cam = Camera2D.new()
-	cam.position_smoothing_enabled = true
-	cam.position_smoothing_speed = 10.0
 	player.add_child(cam)
+	if terrain.size() > 0:
+		player.position = Vector2(terrain["start"][0], terrain["start"][1]) * MASK_PX
+	apply_camera()
 
 	top_layer = Node2D.new()
 	top_layer.draw.connect(_draw_top)
@@ -110,14 +118,99 @@ func _process(delta: float) -> void:
 		victory_t -= delta
 		if victory_t < 0.0:
 			finish("victory")
-	ground.queue_redraw()
+	_update_camera(delta)
+	if ground_rect:
+		var vis := visible_size() + Vector2(256, 256)
+		ground_rect.position = cam.get_screen_center_position() - vis * 0.5
+		ground_rect.size = vis
+		(ground_rect.material as ShaderMaterial).set_shader_parameter("t", time)
+	else:
+		ground.queue_redraw()
 	drops_layer.queue_redraw()
 	enemy_layer.queue_redraw()
 	top_layer.queue_redraw()
 
 
 func view_size() -> Vector2:
-	return get_viewport_rect().size
+	return visible_size()
+
+
+## Tamaño visible del mundo según el zoom de la cámara.
+func visible_size() -> Vector2:
+	var z: Vector2 = cam.zoom if cam else Vector2.ONE
+	return get_viewport_rect().size / z
+
+
+# ================================================================ terreno real
+
+func _setup_terrain() -> void:
+	var tid: String = zone.get("terrain", "")
+	var wz: Dictionary = Data.world.get("zones", {}).get(tid, {})
+	if wz.is_empty():
+		return
+	terrain = wz
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://scripts/battle/ground.gdshader")
+	for i in wz["masks"].size():
+		var tex: Texture2D = load("res://assets/terrain/" + wz["masks"][i])
+		mat.set_shader_parameter("m%d" % (i + 1), tex)
+		mask_imgs.append(tex.get_image())
+	mat.set_shader_parameter("base_tex", load("res://assets/terrain/%s.png" % wz["base"]))
+	for i in wz["layers"].size():
+		mat.set_shader_parameter("l%d" % i, load("res://assets/terrain/%s.png" % wz["layers"][i]))
+	mat.set_shader_parameter("mask_world", 1024.0 * MASK_PX)
+	mat.set_shader_parameter("sea", wz["sea"])
+	ground_rect = ColorRect.new()
+	ground_rect.material = mat
+	ground_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground_rect.z_index = -10
+	add_child(ground_rect)
+	ground.visible = false
+
+
+## ¿Hay tierra en esta posición? (en zonas con mar no se puede caminar sobre el agua)
+func is_land(p: Vector2) -> bool:
+	if terrain.is_empty() or not terrain["sea"]:
+		return true
+	var mx := int(p.x / MASK_PX)
+	var my := int(p.y / MASK_PX)
+	if mx < 0 or my < 0 or mx >= 1024 or my >= 1024:
+		return false
+	# canal G de la tercera máscara = tierra (suavizada)
+	return mask_imgs[2].get_pixel(mx, my).g > 0.5
+
+
+# ================================================================ cámara
+
+func apply_camera() -> void:
+	var mode := int(Data.settings.get("camera", 0)) % CAMERA_MODES.size()
+	cam.offset = Vector2.ZERO
+	cam.position_smoothing_enabled = mode != 0
+	cam.position_smoothing_speed = 3.0 if mode == 1 else 8.0
+	match mode:
+		3: cam.zoom = Vector2(1.3, 1.3)
+		4: cam.zoom = Vector2(0.7, 0.7)
+		5: cam.zoom = Vector2(1.0, 0.78)
+		_: cam.zoom = Vector2.ONE
+
+
+func cycle_camera() -> String:
+	var mode := (int(Data.settings.get("camera", 0)) + 1) % CAMERA_MODES.size()
+	Data.settings["camera"] = mode
+	Data.save_settings()
+	apply_camera()
+	return CAMERA_MODES[mode]
+
+
+func _update_camera(delta: float) -> void:
+	var mode := int(Data.settings.get("camera", 0))
+	var target := Vector2.ZERO
+	if mode == 2:
+		target = player.facing * 140.0
+	elif mode == 5:
+		target = Vector2(0, -40)
+	cam_offset = cam_offset.lerp(target, clampf(delta * 3.0, 0.0, 1.0))
+	cam.offset = cam_offset
 
 
 # ================================================================ spawns
@@ -153,7 +246,12 @@ func _update_spawns(delta: float) -> void:
 func _edge_pos() -> Vector2:
 	var half := view_size() * 0.5
 	var r := half.length() + 60.0
-	return player.position + Vector2.from_angle(randf() * TAU) * r
+	var p := Vector2.ZERO
+	for k in 8:
+		p = player.position + Vector2.from_angle(randf() * TAU) * r
+		if is_land(p):
+			return p
+	return p
 
 
 ## Escala un stat real del monstruo de su nivel al nivel efectivo (curvas medianas del datapack).
@@ -182,7 +280,11 @@ func spawn_enemy(nid: String, pos: Vector2, boss_def: Dictionary = {}) -> Dictio
 	if is_boss:
 		hp *= float(boss_def.get("hp_mult", 20))
 		atk *= float(boss_def.get("atk_mult", 1.5))
-		xp = max(xp, Data.tables["curves"]["exp"][eff - 1] * Data.XP_RATE) * float(boss_def.get("hp_mult", 20)) * 0.5
+		if boss_def.get("raid", false):
+			# raid boss real: su XP de raid es para un grupo; aquí da un 30% del nivel
+			xp = Data.xp_to_next(plv) * 0.3
+		else:
+			xp = max(xp, Data.tables["curves"]["exp"][eff - 1] * Data.XP_RATE) * float(boss_def.get("hp_mult", 20)) * 0.5
 	var look: Array = zone.get("look", {}).get(d["name"], ["beast", "#888888", ""])
 	var ad: Array = d["adena"]
 	if int(ad[1]) <= 0:

@@ -69,7 +69,7 @@ func _ready() -> void:
 	var npcs := UI.vbox(12)
 	npcs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(npcs)
-	npcs.add_child(UI.button("Ir a cazar: Isla Parlante (10 min)", func(): main.goto("battle", {"zone": "talking_island"}), 24, 70))
+	npcs.add_child(UI.button("Ir a cazar · Mapa de Aden", func(): main.goto("worldmap"), 24, 70))
 	npcs.add_child(UI.button("Equipo e inventario", func(): main.goto("equip")))
 	npcs.add_child(UI.button("Skills y pasivas", func(): main.goto("skills")))
 	var buffer := UI.button("Buffer · buffs permanentes por nivel (v0.6)", Callable())

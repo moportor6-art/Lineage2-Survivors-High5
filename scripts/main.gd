@@ -7,6 +7,7 @@ const SCREENS := {
 	"town": "res://scripts/screens/town_screen.gd",
 	"equip": "res://scripts/screens/equip_screen.gd",
 	"skills": "res://scripts/screens/skills_screen.gd",
+	"worldmap": "res://scripts/screens/worldmap_screen.gd",
 	"battle": "res://scripts/battle/battle.gd",
 	"results": "res://scripts/screens/results_screen.gd",
 }
@@ -21,17 +22,27 @@ func _ready() -> void:
 		_shots()
 		return
 	if uargs.has("--autotest"):
-		_autotest(uargs.has("--invincible"))
+		var zid := "talking_island"
+		for a in uargs:
+			if a.begins_with("--zone="):
+				zid = a.substr(7)
+		_autotest(uargs.has("--invincible"), zid)
 		return
 	goto("title")
 
 
 ## Prueba automática: crea personaje, juega una cacería sola y sale.
 ## Uso: godot --headless -- --autotest [--invincible]
-func _autotest(invincible: bool) -> void:
+func _autotest(invincible: bool, zid: String = "talking_island") -> void:
 	Data.new_character("Test", "0")
+	if zid != "talking_island":
+		Data.add_xp(Data.exp_total(16))
+		for iid in Data.items.keys():
+			if Data.items[iid]["name"] == "Falchion":
+				Data.save["inventory"].append(iid)
+				Data.equip(iid)
 	Engine.time_scale = 8.0
-	goto("battle", {"zone": "talking_island", "autopilot": true, "invincible": invincible})
+	goto("battle", {"zone": zid, "autopilot": true, "invincible": invincible})
 	while current != null and current.get("zone_id") != null:
 		await get_tree().create_timer(5.0).timeout
 		if current and current.get("time") != null:
@@ -59,12 +70,15 @@ func _shots() -> void:
 	Data.save["inventory"] += ["2", "128", "352"]
 	Data.add_xp(400000)
 	Data.invalidate()
-	for scr in ["title", "town", "equip", "skills", "create"]:
+	for scr in []:
 		goto(scr)
 		await get_tree().create_timer(0.6).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/shot_%s.png" % scr)
-	goto("battle", {"zone": "talking_island", "autopilot": true, "invincible": true})
-	current.player.refresh_stats(true)
-	await get_tree().create_timer(20.0).timeout
-	get_viewport().get_texture().get_image().save_png("/tmp/shot_battle.png")
+	for zid in ["talking_island", "ruins_of_agony"]:
+		for cmode in [0, 5]:
+			Data.settings["camera"] = cmode
+			goto("battle", {"zone": zid, "autopilot": true, "invincible": true})
+			await get_tree().create_timer(12.0).timeout
+			get_viewport().get_texture().get_image().save_png("/tmp/shot_%s_%d.png" % [zid, cmode])
+	Data.settings["camera"] = 0
 	get_tree().quit()

@@ -33,9 +33,50 @@ func _ready() -> void:
 	pause.offset_top = 14
 	pause.offset_bottom = 70
 	root.add_child(pause)
+	# botón de cámara: cada toque pasa al siguiente modo
+	var camb := UI.button("", _cycle_camera, 22, 56)
+	camb.icon = _camera_icon()
+	camb.expand_icon = true
+	camb.anchor_left = 1.0
+	camb.anchor_right = 1.0
+	camb.offset_left = -136
+	camb.offset_right = -80
+	camb.offset_top = 14
+	camb.offset_bottom = 70
+	root.add_child(camb)
+
+
+var toast := ""
+var toast_t := 0.0
+
+
+func _cycle_camera() -> void:
+	if battle.finished:
+		return
+	toast = "Cámara: " + battle.cycle_camera()
+	toast_t = 1.4
+
+
+## Icono de cámara dibujado por código (sin depender de fuentes con emoji).
+func _camera_icon() -> Texture2D:
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	var col := UI.GOLD_LIGHT
+	for x in range(5, 23):
+		for y in range(10, 25):
+			if x == 5 or x == 22 or y == 10 or y == 24:
+				img.set_pixel(x, y, col)
+	for x in range(22, 29):
+		for y in range(12, 23):
+			if y - 12 >= (x - 22) * 0.4 and 22 - y >= (x - 22) * 0.4:
+				img.set_pixel(x, y, col)
+	for a in 24:
+		var v := Vector2(13.5, 17) + Vector2.from_angle(a * TAU / 24.0) * 4.0
+		img.set_pixel(int(v.x), int(v.y), col)
+	return ImageTexture.create_from_image(img)
 
 
 func _process(delta: float) -> void:
+	toast_t = max(0.0, toast_t - delta)
 	for m in messages:
 		m["t"] += delta
 	messages = messages.filter(func(m): return m["t"] < 8.0)
@@ -178,11 +219,11 @@ func _draw_hud() -> void:
 		_bar(Vector2((vs.x - w) / 2.0, 72), Vector2(w, 14), boss["hp"] / boss["max_hp"], Color("#c0302a"), "")
 
 	# adena y kills arriba a la derecha
-	_text(Vector2(vs.x - 410, 36), UI.fmt(int(Data.save["adena"])), 20, UI.GOLD, 290, HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(Vector2(vs.x - 470, 36), UI.fmt(int(Data.save["adena"])), 20, UI.GOLD, 290, HORIZONTAL_ALIGNMENT_RIGHT)
 	var ad := Data.icon("etc_adena_i00")
 	if ad:
-		root.draw_texture_rect(ad, Rect2(Vector2(vs.x - 114, 16), Vector2(24, 24)), false)
-	_text(Vector2(vs.x - 410, 60), "Kills %s" % UI.fmt(battle.kills), 17, UI.TEXT, 290, HORIZONTAL_ALIGNMENT_RIGHT)
+		root.draw_texture_rect(ad, Rect2(Vector2(vs.x - 174, 16), Vector2(24, 24)), false)
+	_text(Vector2(vs.x - 470, 60), "Kills %s" % UI.fmt(battle.kills), 17, UI.TEXT, 290, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	# barra de XP abajo
 	var need := float(Data.xp_to_next(Data.save["level"]))
@@ -230,6 +271,11 @@ func _draw_hud() -> void:
 		c.a = clampf(8.0 - m["t"], 0.0, 1.0)
 		_text(Vector2(14, y), m["text"], 15, c)
 		y -= 20
+
+	# aviso del modo de cámara
+	if toast_t > 0.0:
+		var c := Color(1, 1, 1, clampf(toast_t, 0.0, 1.0))
+		_text(Vector2(0, vs.y * 0.3), toast, 30, c, vs.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 	# joystick
 	if joy_active:
