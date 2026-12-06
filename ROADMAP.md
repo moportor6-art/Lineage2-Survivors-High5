@@ -28,7 +28,9 @@
 - **2.1 · Modo Infinito con subclases acumulativas** (inspirado en el server "La Zona"):
   - Dificultad que sube sin límite: oleadas y jefes cada vez más fuertes, récords por oleada alcanzada.
   - Al llegar a **Lv 76** eliges una clase nueva y vuelves a **Lv 40** con ella.
-  - Conservas **todas las pasivas y skills activas** de las clases anteriores y sumas las de la nueva.
+  - Lo que se acumula son sobre todo las **pasivas y los auto-buffs/toggles** de cada clase (p. ej. Guts y Zealot del Destroyer, masteries de defensa, bonos de magia de fuego del Sorcerer).
+  - Las skills de ataque activas son las de tu clase actual, más unos pocos espacios para activas de clases anteriores.
+  - Ejemplo: empiezas de curandero, luego Destroyer por Guts y Zealot, luego un tanque por sus pasivas de defensa, luego Sorcerer por la magia de fuego.
   - Hasta **18 clases acumuladas** en el mismo personaje.
   - El equipo, los buffs comprados y los enchants se conservan entre clases.
 
