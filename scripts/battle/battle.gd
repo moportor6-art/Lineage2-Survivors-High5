@@ -1,0 +1,618 @@
+extends Node2D
+## Partida (cacería) estilo survivor. Enemigos, drops y efectos son diccionarios
+## dibujados por capas para aguantar cientos de monstruos en el móvil.
+
+const PlayerScript := preload("res://scripts/battle/player.gd")
+const HudScript := preload("res://scripts/battle/hud.gd")
+const TILE := 128.0
+const SEP_CELL := 40.0
+
+const BLESSINGS := [
+	{"key": "patk", "amount": 0.12, "name": "Furia", "desc": "+12% P.Atk"},
+	{"key": "max_hp", "amount": 0.15, "name": "Vitalidad", "desc": "+15% HP máx."},
+	{"key": "speed", "amount": 0.08, "name": "Ligereza", "desc": "+8% velocidad"},
+	{"key": "atk_speed", "amount": 0.12, "name": "Frenesí", "desc": "+12% vel. de ataque"},
+	{"key": "cdr", "amount": 0.08, "name": "Concentración", "desc": "-8% recarga de skills"},
+	{"key": "mp_regen", "amount": 0.30, "name": "Claridad", "desc": "+30% regen. de MP"},
+	{"key": "crit", "amount": 0.05, "name": "Precisión", "desc": "+5% crítico"},
+	{"key": "magnet", "amount": 0.40, "name": "Codicia", "desc": "+40% radio de recogida"},
+]
+
+var main: Node
+var args: Dictionary = {}
+
+var zone_id := "talking_island"
+var zone: Dictionary = {}
+var player: Node2D
+var hud: CanvasLayer
+var cam: Camera2D
+var ground: Node2D
+var drops_layer: Node2D
+var enemy_layer: Node2D
+var top_layer: Node2D
+
+var enemies: Array = []
+var drops: Array = []
+var arrows: Array = []
+var fx: Array = []
+var texts: Array = []
+
+var time := 0.0
+var spawn_acc := 0.0
+var kills := 0
+var xp_gained := 0
+var adena_gained := 0
+var levels_gained := 0
+var items_found: Array = []
+var miniboss_spawned := false
+var boss_spawned := false
+var boss = null
+var victory_t := -1.0
+var finished := false
+var pending_blessings := 0
+var blessings := {"patk": 0.0, "max_hp": 0.0, "speed": 0.0, "atk_speed": 0.0, "cdr": 0.0, "mp_regen": 0.0, "crit": 0.0, "magnet": 0.0}
+var autopilot := false   # pruebas automáticas
+var font: Font
+
+
+func _ready() -> void:
+	font = ThemeDB.fallback_font
+	zone_id = args.get("zone", "talking_island")
+	zone = Data.zones[zone_id]
+	autopilot = args.get("autopilot", false)
+
+	ground = Node2D.new()
+	ground.draw.connect(_draw_ground)
+	add_child(ground)
+	drops_layer = Node2D.new()
+	drops_layer.draw.connect(_draw_drops)
+	add_child(drops_layer)
+	enemy_layer = Node2D.new()
+	enemy_layer.draw.connect(_draw_enemies)
+	add_child(enemy_layer)
+
+	hud = HudScript.new()
+	hud.battle = self
+	add_child(hud)
+
+	player = PlayerScript.new()
+	add_child(player)
+	player.setup(self)
+	player.invincible = args.get("invincible", false)
+	cam = Camera2D.new()
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 10.0
+	player.add_child(cam)
+
+	top_layer = Node2D.new()
+	top_layer.draw.connect(_draw_top)
+	add_child(top_layer)
+
+	Data.save["stats"]["runs"] = int(Data.save["stats"]["runs"]) + 1
+	hud.message("Entraste a %s. ¡Sobrevive %d minutos!" % [zone["name"], int(zone["duration"]) / 60])
+
+
+# ================================================================ bucle
+
+func _process(delta: float) -> void:
+	if finished:
+		return
+	time += delta
+	_update_spawns(delta)
+	_update_enemies(delta)
+	_update_arrows(delta)
+	_update_drops(delta)
+	_update_fx(delta)
+	enemies = enemies.filter(func(e): return not e["dead"])
+	if victory_t >= 0.0:
+		victory_t -= delta
+		if victory_t < 0.0:
+			finish("victory")
+	ground.queue_redraw()
+	drops_layer.queue_redraw()
+	enemy_layer.queue_redraw()
+	top_layer.queue_redraw()
+
+
+func view_size() -> Vector2:
+	return get_viewport_rect().size
+
+
+# ================================================================ spawns
+
+func _current_wave() -> Dictionary:
+	for w in zone["waves"]:
+		if time >= float(w["from"]) and time < float(w["to"]):
+			return w
+	return zone["waves"][-1]
+
+
+func _update_spawns(delta: float) -> void:
+	var w := _current_wave()
+	spawn_acc += float(w["rate"]) * delta
+	while spawn_acc >= 1.0:
+		spawn_acc -= 1.0
+		if enemies.size() < int(w["max"]):
+			var pool: Array = w["monsters"]
+			spawn_enemy(pool[randi() % pool.size()], _edge_pos())
+	var mb: Dictionary = zone.get("miniboss", {})
+	if not miniboss_spawned and mb.size() > 0 and time >= float(mb["at"]):
+		miniboss_spawned = true
+		spawn_enemy(mb["id"], _edge_pos())
+		hud.message("¡%s ha aparecido!" % Data.monsters[mb["id"]]["name"], Color("#ffb060"))
+	var bd: Dictionary = zone.get("boss", {})
+	if not boss_spawned and bd.size() > 0 and time >= float(bd["at"]):
+		boss_spawned = true
+		boss = spawn_enemy(bd["id"], _edge_pos())
+		hud.message("¡El jefe %s ha aparecido! Derrótalo para ganar." % Data.monsters[bd["id"]]["name"], Color("#ff7060"))
+
+
+func _edge_pos() -> Vector2:
+	var half := view_size() * 0.5
+	var r := half.length() + 60.0
+	return player.position + Vector2.from_angle(randf() * TAU) * r
+
+
+func spawn_enemy(mid: String, pos: Vector2) -> Dictionary:
+	var d: Dictionary = Data.monsters[mid]
+	var lv := int(Data.save["level"])
+	var minutes := time / 60.0
+	var is_boss: bool = d.get("boss", false)
+	var hp_scale := 1.0 + minutes * 0.10 + (lv - 1) * 0.07
+	if is_boss:
+		hp_scale = 1.0 + (lv - 1) * 0.10
+	var atk_scale := 1.0 + minutes * 0.06 + (lv - 1) * 0.05
+	var xp_scale := (1.0 + (lv - 1) * 0.12) * (1.0 + minutes * 0.05)
+	var e := {
+		"id": mid, "name": d["name"], "pos": pos,
+		"hp": float(d["hp"]) * hp_scale, "max_hp": float(d["hp"]) * hp_scale,
+		"atk": float(d["atk"]) * atk_scale, "pdef": float(d["pdef"]),
+		"speed": float(d["speed"]) * randf_range(0.92, 1.08), "radius": float(d["radius"]),
+		"xp": int(float(d["xp"]) * xp_scale), "adena": d["adena"],
+		"color": Color(d["color"]), "shape": d.get("shape", "beast"),
+		"ranged": d.get("ranged", false), "keep": float(d.get("keep", 0)),
+		"shoot_cd": float(d.get("shoot_cd", 2.0)), "shoot_t": randf_range(0.5, 2.0),
+		"boss": is_boss, "flash": 0.0, "knock": Vector2.ZERO, "hit_t": 0.3,
+		"dead": false, "face": 1.0, "anim": randf() * TAU,
+	}
+	enemies.append(e)
+	return e
+
+
+# ================================================================ enemigos
+
+func _update_enemies(delta: float) -> void:
+	var ppos: Vector2 = player.position
+	var far := view_size().length() * 0.9 + 200.0
+	# rejilla para separar enemigos sin O(n²)
+	var grid := {}
+	for i in enemies.size():
+		var e: Dictionary = enemies[i]
+		var key := Vector2i(floori(e["pos"].x / SEP_CELL), floori(e["pos"].y / SEP_CELL))
+		if grid.has(key):
+			grid[key].append(i)
+		else:
+			grid[key] = [i]
+	for i in enemies.size():
+		var e: Dictionary = enemies[i]
+		if e["dead"]:
+			continue
+		var to: Vector2 = ppos - e["pos"]
+		var dist := to.length()
+		var dir := to / dist if dist > 0.01 else Vector2.RIGHT
+		var mv := dir
+		if e["ranged"]:
+			if dist < e["keep"] * 0.75:
+				mv = -dir
+			elif dist < e["keep"]:
+				mv = dir.orthogonal() * 0.6
+			e["shoot_t"] -= delta
+			if e["shoot_t"] <= 0.0 and dist < e["keep"] + 160.0:
+				e["shoot_t"] = e["shoot_cd"]
+				arrows.append({"pos": e["pos"], "vel": dir * 300.0, "dmg": e["atk"], "life": 2.5})
+		e["pos"] += (mv * e["speed"] + e["knock"]) * delta
+		e["knock"] = e["knock"].move_toward(Vector2.ZERO, 900.0 * delta)
+		e["face"] = -1.0 if to.x < 0 else 1.0
+		e["anim"] += delta * 8.0
+		e["flash"] = max(0.0, e["flash"] - delta)
+		# separación con vecinos de la misma celda
+		var key := Vector2i(floori(e["pos"].x / SEP_CELL), floori(e["pos"].y / SEP_CELL))
+		if grid.has(key):
+			for j in grid[key]:
+				if j == i:
+					continue
+				var o: Dictionary = enemies[j]
+				var diff: Vector2 = e["pos"] - o["pos"]
+				var min_d: float = e["radius"] + o["radius"]
+				var dl := diff.length()
+				if dl < min_d and dl > 0.01:
+					e["pos"] += diff / dl * (min_d - dl) * 0.5
+		# demasiado lejos: reaparece cerca del borde
+		if dist > far and not e["boss"]:
+			e["pos"] = _edge_pos()
+		# daño por contacto
+		if dist < e["radius"] + player.radius + 2.0:
+			e["hit_t"] -= delta
+			if e["hit_t"] <= 0.0:
+				player.take_damage(e["atk"])
+				e["hit_t"] = 0.9
+		else:
+			e["hit_t"] = min(e["hit_t"] + delta, 0.3)
+
+
+func _update_arrows(delta: float) -> void:
+	for a in arrows:
+		a["pos"] += a["vel"] * delta
+		a["life"] -= delta
+		if a["pos"].distance_to(player.position) < player.radius + 5.0:
+			player.take_damage(a["dmg"])
+			a["life"] = 0.0
+	arrows = arrows.filter(func(a): return a["life"] > 0.0)
+
+
+func nearest_enemy(from: Vector2, max_range: float):
+	var best = null
+	var best_d := max_range * max_range
+	for e in enemies:
+		if e["dead"]:
+			continue
+		var r: float = e["radius"]
+		var d: float = from.distance_squared_to(e["pos"]) - r * r
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
+
+func damage_enemy(e: Dictionary, power: float, crit_bonus: float = 0.0, kdir: Vector2 = Vector2.ZERO, knock: float = 0.0) -> void:
+	if e["dead"]:
+		return
+	var st: Dictionary = player.stats
+	var crit: bool = randf() < st["crit"] + crit_bonus
+	var dmg: float = st["patk"] * power * 40.0 / (40.0 + e["pdef"]) * randf_range(0.9, 1.1)
+	if crit:
+		dmg *= 2.0
+	e["hp"] -= dmg
+	e["flash"] = 0.12
+	e["knock"] += kdir * knock * (0.12 if e["boss"] else 1.0)
+	var col := Color("#ffe066") if crit else Color.WHITE
+	float_text(e["pos"] + Vector2(randf_range(-8, 8), -e["radius"] - 6), str(int(dmg)) + ("!" if crit else ""), col, 22 if crit else 17)
+	if e["hp"] <= 0.0:
+		_kill(e)
+
+
+func hit_arc(origin: Vector2, dir: Vector2, radius: float, arc_deg: float, power: float, knock: float) -> void:
+	var half := deg_to_rad(arc_deg) * 0.5
+	for e in enemies:
+		if e["dead"]:
+			continue
+		var to: Vector2 = e["pos"] - origin
+		if to.length() - e["radius"] > radius:
+			continue
+		if to.length() > 1.0 and absf(dir.angle_to(to)) > half:
+			continue
+		damage_enemy(e, power, 0.0, to.normalized(), knock)
+
+
+func hit_circle(origin: Vector2, radius: float, power: float, knock: float) -> void:
+	for e in enemies:
+		if e["dead"]:
+			continue
+		var to: Vector2 = e["pos"] - origin
+		if to.length() - e["radius"] <= radius:
+			damage_enemy(e, power, 0.0, to.normalized(), knock)
+
+
+func _kill(e: Dictionary) -> void:
+	e["dead"] = true
+	kills += 1
+	add_fx("death", e["pos"], Vector2.ZERO, e["color"], e["radius"], 0.35)
+	var ad: Array = e["adena"]
+	var amount := randi_range(int(ad[0]), int(ad[1]))
+	if e["boss"]:
+		for k in 8:
+			_add_drop("adena", e["pos"] + Vector2.from_angle(k * TAU / 8.0) * 30.0, amount / 8, "")
+	else:
+		_add_drop("adena", e["pos"], amount, "")
+	gain_xp(e["xp"])
+	_roll_loot(e)
+	if boss != null and is_same(e, boss):
+		var bonus := 300 + int(Data.save["level"]) * 60
+		adena_gained += bonus
+		Data.save["adena"] = int(Data.save["adena"]) + bonus
+		hud.message("¡Derrotaste a %s! Bono de victoria: %s adena." % [e["name"], UI.fmt(bonus)], UI.GOLD)
+		victory_t = 3.0
+
+
+func _roll_loot(e: Dictionary) -> void:
+	var loot: Dictionary = zone.get("loot", {})
+	var pool_ng: Array = []
+	var pool_d: Array = []
+	for iid in Data.items.keys():
+		if iid.begins_with("squires_"):
+			continue
+		if Data.items[iid]["grade"] == "NG":
+			pool_ng.append(iid)
+		elif Data.items[iid]["grade"] == "D":
+			pool_d.append(iid)
+	var iid := ""
+	if e["boss"]:
+		iid = pool_d[randi() % pool_d.size()] if (is_same(e, boss) or randf() < 0.5) else pool_ng[randi() % pool_ng.size()]
+	elif randf() < float(loot.get("d_chance", 0.0)):
+		iid = pool_d[randi() % pool_d.size()]
+	elif randf() < float(loot.get("ng_chance", 0.0)):
+		iid = pool_ng[randi() % pool_ng.size()]
+	if iid != "":
+		_add_drop("item", e["pos"] + Vector2(0, 12), 0, iid)
+
+
+# ================================================================ drops y XP
+
+func _add_drop(kind: String, pos: Vector2, value: int, iid: String) -> void:
+	drops.append({"kind": kind, "pos": pos, "value": max(1, value), "iid": iid, "t": 0.0, "pull": false})
+
+
+func _update_drops(delta: float) -> void:
+	var magnet: float = 120.0 * (1.0 + blessings["magnet"])
+	for d in drops:
+		d["t"] += delta
+		var to: Vector2 = player.position - d["pos"]
+		var dist := to.length()
+		if dist < magnet:
+			d["pull"] = true
+		if d["pull"]:
+			d["pos"] += to.normalized() * min(dist, 480.0 * delta)
+		if dist < player.radius + 8.0:
+			_pickup(d)
+			d["t"] = -1.0
+	drops = drops.filter(func(d): return d["t"] >= 0.0)
+
+
+func _pickup(d: Dictionary) -> void:
+	if d["kind"] == "adena":
+		adena_gained += d["value"]
+		Data.save["adena"] = int(Data.save["adena"]) + d["value"]
+	else:
+		var iid: String = d["iid"]
+		var it: Dictionary = Data.items[iid]
+		items_found.append(iid)
+		Data.save["inventory"].append(iid)
+		hud.message("Obtuviste %s [%s]." % [it["name"], it["grade"]], UI.grade_color(it["grade"]))
+		if Data.auto_equip_if_better(iid):
+			hud.message("Te equipaste %s automáticamente." % it["name"], UI.SYS)
+			player.refresh_stats(false)
+		Data.save_game()
+
+
+func gain_xp(amount: int) -> void:
+	xp_gained += amount
+	var before := Data.unlocked_skills()
+	var ups := Data.add_xp(amount)
+	if ups <= 0:
+		return
+	levels_gained += ups
+	pending_blessings += ups
+	player.refresh_stats(true)
+	add_fx("ring", player.position, Vector2.ZERO, UI.GOLD, 70.0, 0.6)
+	hud.message("¡Subiste al nivel %d!" % Data.save["level"], UI.GOLD)
+	for sid in Data.unlocked_skills():
+		if not before.has(sid):
+			hud.message("Aprendiste la skill %s." % Data.skills[sid]["name"], UI.SYS)
+	Data.save_game()
+	if not hud.bless_open:
+		_offer_blessing()
+
+
+func _offer_blessing() -> void:
+	if pending_blessings <= 0 or finished:
+		return
+	var pool := BLESSINGS.duplicate()
+	pool.shuffle()
+	if autopilot:
+		apply_blessing(pool[0])
+		return
+	hud.show_blessings(pool.slice(0, 3))
+
+
+func apply_blessing(b: Dictionary) -> void:
+	blessings[b["key"]] += float(b["amount"])
+	pending_blessings -= 1
+	var old_max: float = player.stats["max_hp"]
+	player.refresh_stats(false)
+	if b["key"] == "max_hp":
+		player.hp += player.stats["max_hp"] - old_max
+	if pending_blessings > 0:
+		_offer_blessing()
+
+
+# ================================================================ fin
+
+func on_player_dead() -> void:
+	hud.message("Has caído en combate...", Color("#ff6b5a"))
+	await get_tree().create_timer(1.5).timeout
+	finish("death")
+
+
+func finish(outcome: String) -> void:
+	if finished:
+		return
+	finished = true
+	var xp_lost := 0
+	var st: Dictionary = Data.save["stats"]
+	if outcome == "death":
+		xp_lost = Data.death_penalty()
+		st["deaths"] = int(st["deaths"]) + 1
+	elif outcome == "victory":
+		st["victories"] = int(st["victories"]) + 1
+	st["kills"] = int(st["kills"]) + kills
+	Data.save_game()
+	main.goto("results", {
+		"outcome": outcome, "time": time, "kills": kills, "xp": xp_gained,
+		"levels": levels_gained, "adena": adena_gained, "items": items_found, "xp_lost": xp_lost,
+	})
+
+
+## Movimiento automático para pruebas: huye de los enemigos cercanos.
+func autopilot_vector() -> Vector2:
+	var push := Vector2.ZERO
+	for e in enemies:
+		var to: Vector2 = player.position - e["pos"]
+		var d := to.length()
+		if d < 70.0 and d > 0.1:
+			push += to / d * (70.0 - d)
+	if push.length() < 25.0:
+		var e = nearest_enemy(player.position, 2000.0)
+		if e != null:
+			return (e["pos"] - player.position).normalized() * 0.7
+		return Vector2.ZERO
+	return push.normalized()
+
+
+# ================================================================ efectos
+
+func add_fx(kind: String, pos: Vector2, dir: Vector2, color: Color, radius: float, dur: float) -> void:
+	fx.append({"kind": kind, "pos": pos, "dir": dir, "color": color, "radius": radius, "dur": dur, "t": 0.0})
+
+
+func float_text(pos: Vector2, text: String, color: Color, size: int = 17) -> void:
+	if texts.size() > 120:
+		texts.pop_front()
+	texts.append({"pos": pos, "text": text, "color": color, "size": size, "t": 0.0})
+
+
+func _update_fx(delta: float) -> void:
+	for f in fx:
+		f["t"] += delta
+	fx = fx.filter(func(f): return f["t"] < f["dur"])
+	for t in texts:
+		t["t"] += delta
+		t["pos"].y -= 40.0 * delta
+	texts = texts.filter(func(t): return t["t"] < 0.8)
+
+
+# ================================================================ dibujo
+
+func _cell_hash(x: int, y: int) -> int:
+	return absi((x * 73856093) ^ (y * 19349663)) % 1000
+
+
+func _draw_ground() -> void:
+	var c1 := Color(zone.get("ground", "#2e4527"))
+	var c2 := Color(zone.get("ground_alt", "#2a3f24"))
+	var half := view_size() * 0.5 + Vector2(TILE, TILE)
+	var cpos: Vector2 = player.position
+	var x0 := floori((cpos.x - half.x) / TILE)
+	var x1 := floori((cpos.x + half.x) / TILE)
+	var y0 := floori((cpos.y - half.y) / TILE)
+	var y1 := floori((cpos.y + half.y) / TILE)
+	for gx in range(x0, x1 + 1):
+		for gy in range(y0, y1 + 1):
+			var h := _cell_hash(gx, gy)
+			var base := c1 if (h % 3) != 0 else c2
+			var o := Vector2(gx * TILE, gy * TILE)
+			ground.draw_rect(Rect2(o, Vector2(TILE, TILE)), base)
+			# matas de pasto y piedras deterministas
+			for k in 3:
+				var hk := _cell_hash(gx * 7 + k, gy * 13 - k)
+				var p := o + Vector2(float(hk % 113), float((hk / 7) % 113)) + Vector2(8, 8)
+				if hk % 5 == 0:
+					ground.draw_circle(p, 4.0, Color(0.45, 0.45, 0.42, 0.6))
+				else:
+					var gcol := base.lightened(0.15)
+					ground.draw_line(p, p + Vector2(-3, -7), gcol, 2.0)
+					ground.draw_line(p, p + Vector2(2, -8), gcol, 2.0)
+					ground.draw_line(p, p + Vector2(5, -5), gcol, 2.0)
+
+
+func _draw_drops() -> void:
+	for d in drops:
+		var p: Vector2 = d["pos"]
+		var bob := sin(d["t"] * 5.0) * 2.0
+		if d["kind"] == "adena":
+			drops_layer.draw_circle(p + Vector2(0, bob), 5.0, Color("#e8c048"))
+			drops_layer.draw_arc(p + Vector2(0, bob), 5.0, 0, TAU, 12, Color("#8a6a18"), 1.5)
+		else:
+			var gc := UI.grade_color(Data.items[d["iid"]]["grade"])
+			var glow := 0.5 + 0.5 * sin(d["t"] * 4.0)
+			drops_layer.draw_circle(p, 18.0, Color(gc.r, gc.g, gc.b, 0.15 + 0.15 * glow))
+			drops_layer.draw_rect(Rect2(p - Vector2(8, 8) + Vector2(0, bob), Vector2(16, 16)), Color("#3a2a1a"))
+			drops_layer.draw_rect(Rect2(p - Vector2(8, 8) + Vector2(0, bob), Vector2(16, 16)), gc, false, 2.0)
+
+
+func _draw_enemies() -> void:
+	for e in enemies:
+		var p: Vector2 = e["pos"]
+		var r: float = e["radius"]
+		var col: Color = e["color"]
+		if e["flash"] > 0.0:
+			col = col.lerp(Color.WHITE, 0.7)
+		var f: float = e["face"]
+		var step := sin(e["anim"]) * 1.5
+		# sombra
+		enemy_layer.draw_set_transform(p + Vector2(0, r * 0.8), 0.0, Vector2(1.0, 0.4))
+		enemy_layer.draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.3))
+		enemy_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		match e["shape"]:
+			"beast":
+				enemy_layer.draw_set_transform(p + Vector2(0, step * 0.5), 0.0, Vector2(1.25, 0.9))
+				enemy_layer.draw_circle(Vector2.ZERO, r, col)
+				enemy_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				var head := p + Vector2(f * r * 0.95, -r * 0.35)
+				enemy_layer.draw_circle(head, r * 0.55, col.darkened(0.1))
+				enemy_layer.draw_circle(head + Vector2(f * r * 0.2, -r * 0.1), r * 0.12, Color.BLACK)
+				enemy_layer.draw_line(head + Vector2(-f * r * 0.2, -r * 0.4), head + Vector2(-f * r * 0.1, -r * 0.85), col.darkened(0.3), 3.0)
+			"imp":
+				enemy_layer.draw_circle(p + Vector2(0, step), r, col)
+				enemy_layer.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.6, -r * 0.6 + step), p + Vector2(-r * 0.9, -r * 1.4 + step), p + Vector2(-r * 0.2, -r * 0.8 + step)]), col.darkened(0.3))
+				enemy_layer.draw_colored_polygon(PackedVector2Array([p + Vector2(r * 0.6, -r * 0.6 + step), p + Vector2(r * 0.9, -r * 1.4 + step), p + Vector2(r * 0.2, -r * 0.8 + step)]), col.darkened(0.3))
+				enemy_layer.draw_circle(p + Vector2(f * r * 0.35, -r * 0.15 + step), r * 0.2, Color("#ffe14d"))
+			_:
+				enemy_layer.draw_circle(p + Vector2(0, r * 0.15 + step), r * 0.9, col.darkened(0.2))
+				enemy_layer.draw_circle(p + Vector2(0, -r * 0.7 + step), r * 0.5, col)
+				enemy_layer.draw_circle(p + Vector2(f * r * 0.2, -r * 0.75 + step), r * 0.1, Color("#ff4030"))
+				var hand := p + Vector2(f * r * 0.9, 0)
+				if e["ranged"]:
+					var a0 := -PI / 2 if f > 0 else PI / 2
+					enemy_layer.draw_arc(hand, r * 0.7, a0, a0 + PI, 10, Color("#8a6a3a"), 2.5)
+				else:
+					enemy_layer.draw_line(hand, hand + Vector2(f * r * 0.3, -r * 1.1), Color("#b8b8c0"), 3.0)
+		if e["boss"]:
+			enemy_layer.draw_arc(p, r + 6.0, 0, TAU, 32, Color(1, 0.3, 0.2, 0.7), 3.0)
+			enemy_layer.draw_string_outline(font, p + Vector2(-80, -r - 22), e["name"], HORIZONTAL_ALIGNMENT_CENTER, 160, 16, 4, Color.BLACK)
+			enemy_layer.draw_string(font, p + Vector2(-80, -r - 22), e["name"], HORIZONTAL_ALIGNMENT_CENTER, 160, 16, Color("#ff9a7a"))
+		if e["hp"] < e["max_hp"]:
+			var w := r * 2.0
+			var bp := p + Vector2(-r, -r - 12)
+			enemy_layer.draw_rect(Rect2(bp, Vector2(w, 4)), Color(0, 0, 0, 0.7))
+			enemy_layer.draw_rect(Rect2(bp, Vector2(w * clampf(e["hp"] / e["max_hp"], 0, 1), 4)), Color("#d23a2a"))
+
+
+func _draw_top() -> void:
+	for a in arrows:
+		var p: Vector2 = a["pos"]
+		var dir: Vector2 = a["vel"].normalized()
+		top_layer.draw_line(p - dir * 12.0, p, Color("#d8c8a0"), 2.0)
+		top_layer.draw_circle(p, 2.5, Color("#f0f0f0"))
+	for f in fx:
+		var k: float = f["t"] / f["dur"]
+		var c: Color = f["color"]
+		c.a *= 1.0 - k
+		match f["kind"]:
+			"arc":
+				var a0: float = f["dir"].angle() - deg_to_rad(65)
+				var a1: float = f["dir"].angle() + deg_to_rad(65)
+				top_layer.draw_arc(f["pos"], f["radius"] * (0.7 + 0.3 * k), a0, a1, 16, c, 6.0 * (1.0 - k) + 1.0)
+			"ring":
+				top_layer.draw_arc(f["pos"], f["radius"] * (0.3 + 0.7 * k), 0, TAU, 40, c, 8.0 * (1.0 - k) + 1.0)
+			"impact":
+				for i in 6:
+					var ang := i * TAU / 6.0 + k
+					top_layer.draw_line(f["pos"] + Vector2.from_angle(ang) * f["radius"] * k * 0.3, f["pos"] + Vector2.from_angle(ang) * f["radius"] * (0.4 + k), c, 3.0)
+			"death":
+				top_layer.draw_circle(f["pos"], f["radius"] * (1.0 + k), Color(c.r, c.g, c.b, 0.35 * (1.0 - k)))
+	for t in texts:
+		var a := 1.0 - clampf((t["t"] - 0.5) / 0.3, 0.0, 1.0)
+		var col: Color = t["color"]
+		col.a = a
+		top_layer.draw_string_outline(font, t["pos"] - Vector2(60, 0), t["text"], HORIZONTAL_ALIGNMENT_CENTER, 120, t["size"], 4, Color(0, 0, 0, a))
+		top_layer.draw_string(font, t["pos"] - Vector2(60, 0), t["text"], HORIZONTAL_ALIGNMENT_CENTER, 120, t["size"], col)

@@ -1,0 +1,11 @@
+{
+  "young_keltir":  {"name": "Young Keltir",  "hp": 22,  "atk": 4,  "pdef": 2,  "speed": 70,  "radius": 11, "xp": 8,  "adena": [1, 4],   "color": "#b07a4a", "shape": "beast"},
+  "keltir":        {"name": "Keltir",        "hp": 38,  "atk": 6,  "pdef": 4,  "speed": 78,  "radius": 13, "xp": 13, "adena": [2, 6],   "color": "#8a5a32", "shape": "beast"},
+  "gremlin":       {"name": "Gremlin",       "hp": 26,  "atk": 5,  "pdef": 2,  "speed": 115, "radius": 10, "xp": 10, "adena": [1, 5],   "color": "#6fbf4f", "shape": "imp"},
+  "elpy":          {"name": "Elpy",          "hp": 18,  "atk": 3,  "pdef": 1,  "speed": 150, "radius": 9,  "xp": 9,  "adena": [2, 7],   "color": "#e8e0c8", "shape": "beast"},
+  "orc":           {"name": "Orc",           "hp": 75,  "atk": 10, "pdef": 8,  "speed": 58,  "radius": 16, "xp": 24, "adena": [5, 12],  "color": "#5f8f3a", "shape": "humanoid"},
+  "orc_archer":    {"name": "Orc Archer",    "hp": 48,  "atk": 8,  "pdef": 5,  "speed": 65,  "radius": 14, "xp": 22, "adena": [5, 12],  "color": "#7a9a4a", "shape": "humanoid", "ranged": true, "keep": 210, "shoot_cd": 2.4},
+  "werewolf":      {"name": "Werewolf",      "hp": 130, "atk": 14, "pdef": 10, "speed": 82,  "radius": 17, "xp": 38, "adena": [8, 20],  "color": "#6a6a78", "shape": "beast"},
+  "orc_captain":   {"name": "Orc Captain",   "hp": 900, "atk": 18, "pdef": 14, "speed": 62, "radius": 26, "xp": 600,  "adena": [300, 500],  "color": "#3f6f2a", "shape": "humanoid", "boss": true},
+  "werewolf_chieftain": {"name": "Werewolf Chieftain", "hp": 2600, "atk": 26, "pdef": 18, "speed": 74, "radius": 32, "xp": 2200, "adena": [1200, 1800], "color": "#4a4a5a", "shape": "beast", "boss": true}
+}

@@ -1,0 +1,19 @@
+{
+  "talking_island": {
+    "name": "Isla Parlante",
+    "ground": "#2e4527",
+    "ground_alt": "#2a3f24",
+    "duration": 600,
+    "waves": [
+      {"from": 0,   "to": 90,  "rate": 1.2, "max": 40,  "monsters": ["young_keltir", "gremlin"]},
+      {"from": 90,  "to": 180, "rate": 1.8, "max": 70,  "monsters": ["young_keltir", "keltir", "gremlin", "elpy"]},
+      {"from": 180, "to": 300, "rate": 2.6, "max": 110, "monsters": ["keltir", "gremlin", "elpy", "orc"]},
+      {"from": 300, "to": 420, "rate": 3.4, "max": 150, "monsters": ["keltir", "orc", "orc_archer", "elpy"]},
+      {"from": 420, "to": 540, "rate": 4.2, "max": 190, "monsters": ["orc", "orc_archer", "werewolf", "gremlin"]},
+      {"from": 540, "to": 9999, "rate": 5.0, "max": 230, "monsters": ["orc", "orc_archer", "werewolf"]}
+    ],
+    "miniboss": {"at": 300, "id": "orc_captain"},
+    "boss": {"at": 600, "id": "werewolf_chieftain"},
+    "loot": {"ng_chance": 0.004, "d_chance": 0.0012}
+  }
+}

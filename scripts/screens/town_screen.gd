@@ -1,0 +1,74 @@
+extends Control
+## Aldea (hub): info del personaje y acceso a zona, equipo y NPCs.
+
+var main: Node
+var args: Dictionary = {}
+
+
+func _ready() -> void:
+	set_anchors_preset(PRESET_FULL_RECT)
+	UI.background(self, Color("#12141a"))
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 28)
+	add_child(margin)
+	var root := UI.vbox(14)
+	margin.add_child(root)
+	root.add_child(UI.label("Aldea de la Isla Parlante", 34, UI.GOLD))
+
+	var cols := UI.hbox(24)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(cols)
+
+	# --- ficha del personaje
+	var p := UI.panel(Vector2(440, 0))
+	cols.add_child(p)
+	var info := UI.vbox(6)
+	p.add_child(info)
+	var s: Dictionary = Data.save
+	var st: Dictionary = Data.compute_stats()
+	var c: Dictionary = Data.classes[s["class_id"]]
+	info.add_child(UI.label(s["name"], 30, UI.GOLD_LIGHT))
+	info.add_child(UI.label("%s · %s" % [c["name"], c["race"]], 20, UI.DIM))
+	info.add_child(UI.label("Nivel %d" % s["level"], 24))
+	var pct := 100.0 * float(s["xp"]) / float(Data.xp_to_next(s["level"]))
+	info.add_child(UI.label("XP %.2f%%" % pct, 18, UI.DIM))
+	var bar := ProgressBar.new()
+	bar.max_value = 100
+	bar.value = pct
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 10)
+	info.add_child(bar)
+	info.add_child(UI.label("Adena: %s" % UI.fmt(s["adena"]), 22, UI.GOLD))
+	info.add_child(UI.label("HP %d   MP %d" % [st["max_hp"], st["max_mp"]], 20))
+	info.add_child(UI.label("P.Atk %d   P.Def %d" % [st["patk"], st["pdef"]], 20))
+	var wid: String = s["equip"].get("weapon", "")
+	if Data.items.has(wid):
+		info.add_child(UI.label("Arma: %s [%s]" % [Data.items[wid]["name"], Data.items[wid]["grade"]], 18, UI.grade_color(Data.items[wid]["grade"])))
+	var sk: Array = []
+	for sid in Data.unlocked_skills():
+		sk.append(Data.skills[sid]["name"])
+	info.add_child(UI.label("Skills: " + (", ".join(sk) if sk.size() > 0 else "-"), 16, UI.DIM))
+	var stats: Dictionary = s["stats"]
+	info.add_child(UI.label("Cacerías %d · Victorias %d · Muertes %d · Kills %s" % [stats["runs"], stats["victories"], stats["deaths"], UI.fmt(int(stats["kills"]))], 15, UI.DIM))
+
+	# --- NPCs
+	var npcs := UI.vbox(12)
+	npcs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(npcs)
+	npcs.add_child(UI.button("Ir a cazar: Isla Parlante (10 min)", func(): main.goto("battle", {"zone": "talking_island"}), 24, 70))
+	npcs.add_child(UI.button("Equipo e inventario", func(): main.goto("equip")))
+	var buffer := UI.button("Buffer · buffs permanentes por nivel (v0.2)", Callable())
+	buffer.disabled = true
+	npcs.add_child(buffer)
+	var smith := UI.button("Herrero · Enchant de armas y armaduras (v0.2)", Callable())
+	smith.disabled = true
+	npcs.add_child(smith)
+	var shop := UI.button("Tienda · pociones y Soulshots (v0.2)", Callable())
+	shop.disabled = true
+	npcs.add_child(shop)
+	var master := UI.button("Maestro de clase · 1ª profesión Lv 20 (v0.3)", Callable())
+	master.disabled = true
+	npcs.add_child(master)
+	npcs.add_child(UI.button("Menú principal", func(): main.goto("title")))

@@ -1,0 +1,24 @@
+{
+  "human_fighter": {
+    "name": "Human Fighter", "race": "Humano", "type": "fighter", "playable": true,
+    "color": "#4f8de0",
+    "base": {"hp": 120, "mp": 40, "patk": 8, "pdef": 10, "speed": 130, "atk_speed": 1.0, "crit": 0.08, "hp_regen": 0.6, "mp_regen": 1.2},
+    "growth": {"hp": 17, "mp": 5, "patk": 1.6, "pdef": 1.1},
+    "skills": ["power_strike", "mortal_blow", "wild_sweep"],
+    "passives": [
+      {"level": 5, "name": "Weapon Mastery", "patk_pct": 0.10},
+      {"level": 15, "name": "Armor Mastery", "pdef_pct": 0.15},
+      {"level": 25, "name": "Weapon Mastery II", "patk_pct": 0.10}
+    ],
+    "start_equip": {"weapon": "squires_sword", "chest": "squires_shirt", "legs": "squires_pants"}
+  },
+  "human_mystic":     {"name": "Human Mystic",     "race": "Humano",    "type": "mystic",  "playable": false, "version": "0.4"},
+  "elven_fighter":    {"name": "Elven Fighter",    "race": "Elfo",      "type": "fighter", "playable": false, "version": "0.4"},
+  "elven_mystic":     {"name": "Elven Mystic",     "race": "Elfo",      "type": "mystic",  "playable": false, "version": "0.4"},
+  "dark_fighter":     {"name": "Dark Fighter",     "race": "Elfo Oscuro", "type": "fighter", "playable": false, "version": "0.5"},
+  "dark_mystic":      {"name": "Dark Mystic",      "race": "Elfo Oscuro", "type": "mystic",  "playable": false, "version": "0.5"},
+  "orc_fighter":      {"name": "Orc Fighter",      "race": "Orco",      "type": "fighter", "playable": false, "version": "0.5"},
+  "orc_mystic":       {"name": "Orc Mystic",       "race": "Orco",      "type": "mystic",  "playable": false, "version": "0.5"},
+  "dwarven_fighter":  {"name": "Dwarven Fighter",  "race": "Enano",     "type": "fighter", "playable": false, "version": "0.6"},
+  "kamael_soldier":   {"name": "Kamael Soldier",   "race": "Kamael",    "type": "fighter", "playable": false, "version": "0.6"}
+}
