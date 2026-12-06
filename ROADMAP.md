@@ -24,7 +24,13 @@
 - **1.7 · Catacumbas y Necrópolis (Seven Signs)**: modo de mazmorra por oleadas.
 - **1.8 · Olympiad**: duelos contra rivales controlados por la máquina; Héroes y armas de Héroe.
 - **1.9 · Asedios**: defender o tomar un castillo contra oleadas.
-- **2.0 · Jefes épicos**: Antharas, Valakas, Frintezza y Freya; modo infinito.
+- **2.0 · Jefes épicos**: Antharas, Valakas, Frintezza y Freya.
+- **2.1 · Modo Infinito con subclases acumulativas** (inspirado en el server "La Zona"):
+  - Dificultad que sube sin límite: oleadas y jefes cada vez más fuertes, récords por oleada alcanzada.
+  - Al llegar a **Lv 76** eliges una clase nueva y vuelves a **Lv 40** con ella.
+  - Conservas **todas las pasivas y skills activas** de las clases anteriores y sumas las de la nueva.
+  - Hasta **18 clases acumuladas** en el mismo personaje.
+  - El equipo, los buffs comprados y los enchants se conservan entre clases.
 
 ## Siempre
 - Lista de lo que falta tras cada versión.
