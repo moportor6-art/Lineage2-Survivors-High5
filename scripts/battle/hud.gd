@@ -20,7 +20,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	font = ThemeDB.fallback_font
 	root = Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.draw.connect(_draw_hud)
 	add_child(root)
@@ -80,14 +80,14 @@ func get_move_vector() -> Vector2:
 
 func _make_overlay() -> VBoxContainer:
 	overlay = Control.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var p := UI.panel(Vector2(520, 0))
 	center.add_child(p)
@@ -162,7 +162,10 @@ func _draw_hud() -> void:
 	_text(Vector2(22, 36), "Lv %d  %s" % [Data.save["level"], Data.save["name"]], 18, UI.GOLD_LIGHT)
 	_bar(Vector2(22, 46), Vector2(290, 18), pl.hp / st["max_hp"], Color("#b8322a"), "%d / %d" % [pl.hp, st["max_hp"]])
 	_bar(Vector2(22, 68), Vector2(290, 14), pl.mp / st["max_mp"], Color("#2a5fb8"), "%d / %d" % [pl.mp, st["max_mp"]])
-	_text(Vector2(22, 106), "Healing Potion x%d" % pl.potions, 15, Color("#9fe08a"))
+	var pot := Data.icon("etc_lesser_potion_red_i00")
+	if pot:
+		root.draw_texture_rect(pot, Rect2(Vector2(22, 88), Vector2(22, 22)), false)
+	_text(Vector2(50, 106), "x%d" % pl.potions, 16, Color("#9fe08a"))
 
 	# tiempo y jefe
 	var t := int(battle.time)
@@ -175,8 +178,11 @@ func _draw_hud() -> void:
 		_bar(Vector2((vs.x - w) / 2.0, 72), Vector2(w, 14), boss["hp"] / boss["max_hp"], Color("#c0302a"), "")
 
 	# adena y kills arriba a la derecha
-	_text(Vector2(vs.x - 380, 36), "Adena %s" % UI.fmt(int(Data.save["adena"])), 20, UI.GOLD, 290, HORIZONTAL_ALIGNMENT_RIGHT)
-	_text(Vector2(vs.x - 380, 60), "Kills %s" % UI.fmt(battle.kills), 17, UI.TEXT, 290, HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(Vector2(vs.x - 410, 36), UI.fmt(int(Data.save["adena"])), 20, UI.GOLD, 290, HORIZONTAL_ALIGNMENT_RIGHT)
+	var ad := Data.icon("etc_adena_i00")
+	if ad:
+		root.draw_texture_rect(ad, Rect2(Vector2(vs.x - 114, 16), Vector2(24, 24)), false)
+	_text(Vector2(vs.x - 410, 60), "Kills %s" % UI.fmt(battle.kills), 17, UI.TEXT, 290, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	# barra de XP abajo
 	var need := float(Data.xp_to_next(Data.save["level"]))
@@ -191,9 +197,13 @@ func _draw_hud() -> void:
 		var sk: Dictionary = Data.skills[sid]
 		var pos := Vector2(vs.x - 84 - i * 76, vs.y - 96)
 		var col := Color(sk.get("color", "#ffffff"))
-		root.draw_rect(Rect2(pos, Vector2(68, 68)), col.darkened(0.6))
+		var tex := Data.skill_icon(sid)
+		if tex:
+			root.draw_texture_rect(tex, Rect2(pos, Vector2(68, 68)), false)
+		else:
+			root.draw_rect(Rect2(pos, Vector2(68, 68)), col.darkened(0.6))
+			_text(pos + Vector2(0, 42), sk["short"], 22, Color.WHITE, 68, HORIZONTAL_ALIGNMENT_CENTER)
 		root.draw_rect(Rect2(pos, Vector2(68, 68)), col, false, 2.0)
-		_text(pos + Vector2(0, 42), sk["short"], 22, Color.WHITE, 68, HORIZONTAL_ALIGNMENT_CENTER)
 		var cd: float = pl.skill_t.get(sid, 0.0)
 		if cd > 0.0:
 			var full: float = float(sk["cooldown"]) * (1.0 - st["cdr"])

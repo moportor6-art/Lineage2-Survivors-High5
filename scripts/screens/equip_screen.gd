@@ -7,10 +7,10 @@ var body: VBoxContainer
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	UI.background(self, Color("#12141a"))
 	var margin := MarginContainer.new()
-	margin.set_anchors_preset(PRESET_FULL_RECT)
+	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 28)
 	add_child(margin)
@@ -50,7 +50,7 @@ func _refresh() -> void:
 		var iid: String = Data.save["equip"].get(slot, "")
 		var txt: String = "%s: %s" % [Data.SLOT_NAMES[slot], _item_text(iid) if Data.items.has(iid) else "—"]
 		var col: Color = UI.grade_color(Data.items[iid]["grade"]) if Data.items.has(iid) else UI.DIM
-		body.add_child(UI.label(txt, 20, col))
+		body.add_child(UI.icon_label(Data.item_icon(iid), txt, 20, col, 36))
 
 	body.add_child(UI.label("Inventario", 24, UI.GOLD))
 	var inv: Array = Data.save["inventory"]
@@ -62,7 +62,7 @@ func _refresh() -> void:
 			continue
 		var row := UI.hbox(10)
 		body.add_child(row)
-		var l := UI.label(_item_text(iid), 20, UI.grade_color(Data.items[iid]["grade"]))
+		var l := UI.icon_label(Data.item_icon(iid), _item_text(iid), 20, UI.grade_color(Data.items[iid]["grade"]), 36)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(l)
 		var b := UI.button("Equipar", _equip.bind(iid), 18, 46)

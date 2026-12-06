@@ -89,6 +89,7 @@ func _ready() -> void:
 	add_child(top_layer)
 
 	Data.save["stats"]["runs"] = int(Data.save["stats"]["runs"]) + 1
+	Audio.music("B01_F")
 	hud.message("Entraste a %s. ¡Sobrevive %d minutos!" % [zone["name"], int(zone["duration"]) / 60])
 
 
@@ -144,6 +145,7 @@ func _update_spawns(delta: float) -> void:
 	if not boss_spawned and bd.size() > 0 and time >= float(bd["at"]):
 		boss_spawned = true
 		boss = spawn_enemy(bd["id"], _edge_pos())
+		Audio.music("BS01_A")
 		hud.message("¡El jefe %s ha aparecido! Derrótalo para ganar." % Data.monsters[bd["id"]]["name"], Color("#ff7060"))
 
 
@@ -173,7 +175,7 @@ func spawn_enemy(mid: String, pos: Vector2) -> Dictionary:
 		"ranged": d.get("ranged", false), "keep": float(d.get("keep", 0)),
 		"shoot_cd": float(d.get("shoot_cd", 2.0)), "shoot_t": randf_range(0.5, 2.0),
 		"boss": is_boss, "flash": 0.0, "knock": Vector2.ZERO, "hit_t": 0.3,
-		"dead": false, "face": 1.0, "anim": randf() * TAU,
+		"dead": false, "face": 1.0, "anim": randf() * TAU, "sfx": d.get("death_sfx", ""),
 	}
 	enemies.append(e)
 	return e
@@ -210,6 +212,7 @@ func _update_enemies(delta: float) -> void:
 			if e["shoot_t"] <= 0.0 and dist < e["keep"] + 160.0:
 				e["shoot_t"] = e["shoot_cd"]
 				arrows.append({"pos": e["pos"], "vel": dir * 300.0, "dmg": e["atk"], "life": 2.5})
+				Audio.sfx("orc_archer_Atk", -12.0, 0.3)
 		e["pos"] += (mv * e["speed"] + e["knock"]) * delta
 		e["knock"] = e["knock"].move_toward(Vector2.ZERO, 900.0 * delta)
 		e["face"] = -1.0 if to.x < 0 else 1.0
@@ -306,6 +309,8 @@ func hit_circle(origin: Vector2, radius: float, power: float, knock: float) -> v
 func _kill(e: Dictionary) -> void:
 	e["dead"] = true
 	kills += 1
+	if e["sfx"] != "":
+		Audio.sfx(e["sfx"], 0.0 if e["boss"] else -9.0, 0.07)
 	add_fx("death", e["pos"], Vector2.ZERO, e["color"], e["radius"], 0.35)
 	var ad: Array = e["adena"]
 	var amount := randi_range(int(ad[0]), int(ad[1]))
@@ -321,6 +326,8 @@ func _kill(e: Dictionary) -> void:
 		adena_gained += bonus
 		Data.save["adena"] = int(Data.save["adena"]) + bonus
 		hud.message("¡Derrotaste a %s! Bono de victoria: %s adena." % [e["name"], UI.fmt(bonus)], UI.GOLD)
+		Audio.music("")
+		Audio.sfx("quest_fanfare_1", 0.0, 1.0, 0.0)
 		victory_t = 3.0
 
 
@@ -372,10 +379,12 @@ func _pickup(d: Dictionary) -> void:
 	if d["kind"] == "adena":
 		adena_gained += d["value"]
 		Data.save["adena"] = int(Data.save["adena"]) + d["value"]
+		Audio.sfx("itemdrop_etc_money", -16.0, 0.08)
 	else:
 		var iid: String = d["iid"]
 		var it: Dictionary = Data.items[iid]
 		items_found.append(iid)
+		Audio.sfx("itemdrop_weapon_sword", 0.0, 0.1, 0.0)
 		Data.save["inventory"].append(iid)
 		hud.message("Obtuviste %s [%s]." % [it["name"], it["grade"]], UI.grade_color(it["grade"]))
 		if Data.auto_equip_if_better(iid):
@@ -395,6 +404,7 @@ func gain_xp(amount: int) -> void:
 	player.refresh_stats(true)
 	add_fx("ring", player.position, Vector2.ZERO, UI.GOLD, 70.0, 0.6)
 	hud.message("¡Subiste al nivel %d!" % Data.save["level"], UI.GOLD)
+	Audio.sfx("levelup", 0.0, 0.3, 0.0)
 	for sid in Data.unlocked_skills():
 		if not before.has(sid):
 			hud.message("Aprendiste la skill %s." % Data.skills[sid]["name"], UI.SYS)
@@ -429,6 +439,8 @@ func apply_blessing(b: Dictionary) -> void:
 
 func on_player_dead() -> void:
 	hud.message("Has caído en combate...", Color("#ff6b5a"))
+	Audio.sfx("MHFighter_Death", 0.0, 1.0, 0.0)
+	Audio.music("")
 	await get_tree().create_timer(1.5).timeout
 	finish("death")
 
@@ -535,8 +547,13 @@ func _draw_drops() -> void:
 			var gc := UI.grade_color(Data.items[d["iid"]]["grade"])
 			var glow := 0.5 + 0.5 * sin(d["t"] * 4.0)
 			drops_layer.draw_circle(p, 18.0, Color(gc.r, gc.g, gc.b, 0.15 + 0.15 * glow))
-			drops_layer.draw_rect(Rect2(p - Vector2(8, 8) + Vector2(0, bob), Vector2(16, 16)), Color("#3a2a1a"))
-			drops_layer.draw_rect(Rect2(p - Vector2(8, 8) + Vector2(0, bob), Vector2(16, 16)), gc, false, 2.0)
+			var tex := Data.item_icon(d["iid"])
+			var rect := Rect2(p - Vector2(13, 13) + Vector2(0, bob), Vector2(26, 26))
+			if tex:
+				drops_layer.draw_texture_rect(tex, rect, false)
+			else:
+				drops_layer.draw_rect(rect, Color("#3a2a1a"))
+			drops_layer.draw_rect(rect, gc, false, 2.0)
 
 
 func _draw_enemies() -> void:

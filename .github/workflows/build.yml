@@ -13,20 +13,42 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.3
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Preparar plantillas y ajustes de Godot
+      - name: Leer versión del juego
+        id: ver
+        run: |
+          VERSION=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Versión: $VERSION"
+          # versionCode siempre creciente para que Android acepte la actualización
+          sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/" export_presets.cfg
+          sed -i "s/^version\/name=.*/version\/name=\"$VERSION\"/" export_presets.cfg
+
+      - name: Preparar plantillas y firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/ ~/.config/
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           cp -r /root/.config/godot ~/.config/godot || true
-          # llave de depuración para firmar el APK
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore \
-            -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$(pwd)/debug.keystore" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
+          if [ -n "$KEYSTORE_B64" ]; then
+            # llave fija: el APK nuevo se instala encima del anterior sin desinstalar
+            echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/release.keystore
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/release.keystore" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=l2survivors" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=l2survivors" >> $GITHUB_ENV
+          else
+            echo "::warning::Falta el secreto ANDROID_KEYSTORE_B64: se usa una llave temporal y habrá que desinstalar antes de actualizar."
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore $RUNNER_TEMP/debug.keystore \
+              -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
+          fi
 
       - name: Importar proyecto
         run: godot --headless --import || true
@@ -34,21 +56,45 @@ jobs:
       - name: Exportar Android (APK)
         run: |
           mkdir -p build/android
-          godot --headless --export-debug "Android" build/android/L2Survivors.apk
+          godot --headless --export-debug "Android" build/android/L2Survivors-v${{ steps.ver.outputs.version }}.apk
 
       - name: Exportar Windows (EXE)
         run: |
           mkdir -p build/windows
-          godot --headless --export-release "Windows" build/windows/L2Survivors.exe
+          godot --headless --export-release "Windows" build/windows/L2Survivors-v${{ steps.ver.outputs.version }}.exe
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
           name: L2Survivors-android
-          path: build/android/L2Survivors.apk
+          path: build/android/*.apk
 
       - name: Subir EXE
         uses: actions/upload-artifact@v4
         with:
           name: L2Survivors-windows
-          path: build/windows/L2Survivors.exe
+          path: build/windows/*.exe
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publicar Release v${{ needs.build.outputs.version }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ needs.build.outputs.version }}
+        run: |
+          ls -la dist
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Lineage II Survivors $TAG" --notes "Compilación automática de $TAG. Instala el APK en Android o ejecuta el EXE en Windows."
+          fi

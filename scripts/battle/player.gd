@@ -83,6 +83,7 @@ func _process(delta: float) -> void:
 			swing_t = 0.18
 			battle.hit_arc(position, swing_dir, ARC_RADIUS, ARC_DEG, 1.0, 140.0)
 			battle.add_fx("arc", position, swing_dir, Color(1, 1, 1, 0.8), ARC_RADIUS, 0.18)
+			Audio.sfx("sword_mid_%d" % randi_range(1, 3), -7.0, 0.07)
 			atk_t = 0.85 / stats["atk_speed"]
 		else:
 			atk_t = 0.1
@@ -96,6 +97,7 @@ func _process(delta: float) -> void:
 		if mp < float(sk["mp"]):
 			continue
 		if _cast(sk):
+			Audio.sfx(sk.get("sfx", ""), -2.0, 0.1)
 			mp -= float(sk["mp"])
 			skill_t[sid] = float(sk["cooldown"]) * (1.0 - stats["cdr"])
 		else:
@@ -110,6 +112,7 @@ func _process(delta: float) -> void:
 		hp = min(stats["max_hp"], hp + heal)
 		battle.float_text(position + Vector2(0, -30), "+%d" % int(heal), Color("#7dff7d"), 22)
 		battle.hud.message("Usaste Healing Potion. (%d restantes)" % potions)
+		Audio.sfx("potion", -4.0, 0.3)
 	queue_redraw()
 
 
@@ -146,6 +149,7 @@ func take_damage(raw: float) -> void:
 	dmg = max(1.0, dmg * randf_range(0.9, 1.1))
 	hp -= dmg
 	hurt_flash = 0.15
+	Audio.sfx("MHFighter_Dmg_1", -8.0, 0.6)
 	battle.float_text(position + Vector2(randf_range(-10, 10), -24), str(int(dmg)), Color("#ff6b5a"), 18)
 	if hp <= 0.0:
 		hp = 0.0

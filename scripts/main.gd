@@ -16,6 +16,9 @@ var current: Node = null
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(UI.BG)
 	var uargs := OS.get_cmdline_user_args()
+	if uargs.has("--shots"):
+		_shots()
+		return
 	if uargs.has("--autotest"):
 		_autotest(uargs.has("--invincible"))
 		return
@@ -47,3 +50,19 @@ func goto(screen: String, args: Dictionary = {}) -> void:
 	s.set("args", args)
 	add_child(s)
 	current = s
+
+
+## Capturas de pantalla para revisar la interfaz (pruebas).
+func _shots() -> void:
+	Data.new_character("Aden", "human_fighter")
+	Data.save["inventory"] = ["long_sword", "brigandine_tunic", "leather_boots"]
+	for scr in ["title", "town", "equip"]:
+		goto(scr)
+		await get_tree().create_timer(0.6).timeout
+		get_viewport().get_texture().get_image().save_png("/tmp/shot_%s.png" % scr)
+	goto("battle", {"zone": "talking_island", "autopilot": true, "invincible": true})
+	Data.add_xp(20000)
+	current.player.refresh_stats(true)
+	await get_tree().create_timer(20.0).timeout
+	get_viewport().get_texture().get_image().save_png("/tmp/shot_battle.png")
+	get_tree().quit()

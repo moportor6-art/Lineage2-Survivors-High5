@@ -1,21 +1,19 @@
 {
-  "squires_sword":        {"name": "Squire's Sword",       "slot": "weapon", "grade": "NG", "patk": 6},
-  "broadsword":           {"name": "Broadsword",           "slot": "weapon", "grade": "NG", "patk": 11},
-  "long_sword":           {"name": "Long Sword",           "slot": "weapon", "grade": "NG", "patk": 16},
-  "knights_sword":        {"name": "Knight's Sword",       "slot": "weapon", "grade": "D",  "patk": 30},
-  "sword_of_revolution":  {"name": "Sword of Revolution",  "slot": "weapon", "grade": "D",  "patk": 37},
-
-  "squires_shirt":        {"name": "Squire's Shirt",       "slot": "chest",  "grade": "NG", "pdef": 4},
-  "squires_pants":        {"name": "Squire's Pants",       "slot": "legs",   "grade": "NG", "pdef": 3},
-  "leather_helmet":       {"name": "Leather Helmet",       "slot": "head",   "grade": "NG", "pdef": 3},
-  "leather_shirt":        {"name": "Leather Shirt",        "slot": "chest",  "grade": "NG", "pdef": 8},
-  "leather_pants":        {"name": "Leather Pants",        "slot": "legs",   "grade": "NG", "pdef": 5},
-  "leather_gloves":       {"name": "Leather Gloves",       "slot": "gloves", "grade": "NG", "pdef": 2},
-  "leather_boots":        {"name": "Leather Boots",        "slot": "feet",   "grade": "NG", "pdef": 2},
-
-  "brigandine_helmet":    {"name": "Brigandine Helmet",    "slot": "head",   "grade": "D",  "pdef": 9},
-  "brigandine_tunic":     {"name": "Brigandine Tunic",     "slot": "chest",  "grade": "D",  "pdef": 22},
-  "brigandine_gaiters":   {"name": "Brigandine Gaiters",   "slot": "legs",   "grade": "D",  "pdef": 14},
-  "brigandine_gauntlets": {"name": "Brigandine Gauntlets", "slot": "gloves", "grade": "D",  "pdef": 6},
-  "brigandine_boots":     {"name": "Brigandine Boots",     "slot": "feet",   "grade": "D",  "pdef": 6}
+  "squires_sword": {"name": "Squire's Sword", "slot": "weapon", "grade": "NG", "patk": 6, "icon": "weapon_squires_sword_i00"},
+  "broadsword": {"name": "Broadsword", "slot": "weapon", "grade": "NG", "patk": 11, "icon": "weapon_broad_sword_i00"},
+  "long_sword": {"name": "Long Sword", "slot": "weapon", "grade": "NG", "patk": 16, "icon": "weapon_long_sword_i00"},
+  "knights_sword": {"name": "Knight's Sword", "slot": "weapon", "grade": "D", "patk": 30, "icon": "weapon_knights_sword_i00"},
+  "sword_of_revolution": {"name": "Sword of Revolution", "slot": "weapon", "grade": "D", "patk": 37, "icon": "weapon_sword_of_revolution_i00"},
+  "squires_shirt": {"name": "Squire's Shirt", "slot": "chest", "grade": "NG", "pdef": 4, "icon": "armor_squires_shirt_i00"},
+  "squires_pants": {"name": "Squire's Pants", "slot": "legs", "grade": "NG", "pdef": 3, "icon": "armor_squires_pants_i00"},
+  "leather_helmet": {"name": "Leather Helmet", "slot": "head", "grade": "NG", "pdef": 3, "icon": "armor_leather_helmet_i00"},
+  "leather_shirt": {"name": "Leather Shirt", "slot": "chest", "grade": "NG", "pdef": 8, "icon": "armor_leather_shirt_i00"},
+  "leather_pants": {"name": "Leather Pants", "slot": "legs", "grade": "NG", "pdef": 5, "icon": "armor_leather_pants_i00"},
+  "leather_gloves": {"name": "Leather Gloves", "slot": "gloves", "grade": "NG", "pdef": 2, "icon": "armor_leather_gloves_i00"},
+  "leather_boots": {"name": "Leather Boots", "slot": "feet", "grade": "NG", "pdef": 2, "icon": "armor_leather_boots_i00"},
+  "brigandine_helmet": {"name": "Brigandine Helmet", "slot": "head", "grade": "D", "pdef": 9, "icon": "armor_helmet_i00"},
+  "brigandine_tunic": {"name": "Brigandine Tunic", "slot": "chest", "grade": "D", "pdef": 22, "icon": "armor_brigandine_i00"},
+  "brigandine_gaiters": {"name": "Brigandine Gaiters", "slot": "legs", "grade": "D", "pdef": 14, "icon": "armor_brigandine_gaiters_i00"},
+  "brigandine_gauntlets": {"name": "Brigandine Gauntlets", "slot": "gloves", "grade": "D", "pdef": 6, "icon": "armor_brigandine_gauntlet_i00"},
+  "brigandine_boots": {"name": "Brigandine Boots", "slot": "feet", "grade": "D", "pdef": 6, "icon": "armor_boots_i00"}
 }

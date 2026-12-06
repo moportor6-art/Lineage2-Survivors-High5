@@ -1,8 +1,9 @@
 extends Node
 ## Autoload "Data": carga los JSON del juego y maneja la partida guardada.
 
-const VERSION := "0.1"
 const SAVE_PATH := "user://save.json"
+const SETTINGS_PATH := "user://settings.json"
+const REPO := "moportor6-art/lineage2-survivors-high5"
 const MAX_LEVEL := 85
 const SLOTS := ["weapon", "head", "chest", "legs", "gloves", "feet"]
 const SLOT_NAMES := {"weapon": "Arma", "head": "Casco", "chest": "Torso", "legs": "Piernas", "gloves": "Guantes", "feet": "Botas"}
@@ -15,6 +16,9 @@ var monsters: Dictionary = {}
 var items: Dictionary = {}
 var zones: Dictionary = {}
 var save: Dictionary = {}
+var settings: Dictionary = {"music": true, "sfx": true}
+var VERSION: String = str(ProjectSettings.get_setting("application/config/version", "0.0"))
+var _icon_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -24,7 +28,43 @@ func _ready() -> void:
 	items = _load_json("res://data/items.json")
 	zones = _load_json("res://data/zones.json")
 	_setup_input()
+	_load_settings()
 	load_game()
+
+
+func _load_settings() -> void:
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+		var parsed = JSON.parse_string(f.get_as_text()) if f else null
+		if parsed is Dictionary:
+			for k in parsed.keys():
+				settings[k] = parsed[k]
+
+
+func save_settings() -> void:
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(settings))
+
+
+## Icono del cliente (assets/icons/<nombre>.png) o null.
+func icon(name: String) -> Texture2D:
+	if name == "":
+		return null
+	if _icon_cache.has(name):
+		return _icon_cache[name]
+	var path := "res://assets/icons/%s.png" % name
+	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_icon_cache[name] = t
+	return t
+
+
+func item_icon(item_id: String) -> Texture2D:
+	return icon(items.get(item_id, {}).get("icon", ""))
+
+
+func skill_icon(skill_id: String) -> Texture2D:
+	return icon(skills.get(skill_id, {}).get("icon", ""))
 
 
 ## WASD además de flechas para jugar en PC.

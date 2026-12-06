@@ -9,10 +9,11 @@ var class_buttons := {}
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	UI.background(self)
+	Audio.music("CT_Human")
 	var margin := MarginContainer.new()
-	margin.set_anchors_preset(PRESET_FULL_RECT)
+	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 30)
 	add_child(margin)
@@ -65,7 +66,7 @@ func _select(cid: String) -> void:
 	for sid in c.get("skills", []):
 		skill_names.append("%s (Lv %d)" % [Data.skills[sid]["name"], int(Data.skills[sid]["unlock"])])
 	lines.append("Skills: " + ", ".join(skill_names))
-	lines.append("Profesiones: Lv 20 Warrior / Knight / Rogue (v0.3) → Lv 40 → Lv 76")
+	lines.append("Profesiones: Lv 20 Warrior / Knight / Rogue (v0.4) → Lv 40 → Lv 76")
 	info.text = "\n".join(lines)
 	for k in class_buttons.keys():
 		class_buttons[k].modulate = Color(1, 1, 1) if k == cid else Color(0.75, 0.75, 0.75)

@@ -6,10 +6,11 @@ var args: Dictionary = {}
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	UI.background(self, Color("#12141a"))
+	Audio.music("NT_Speaking")
 	var margin := MarginContainer.new()
-	margin.set_anchors_preset(PRESET_FULL_RECT)
+	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 28)
 	add_child(margin)
@@ -40,16 +41,19 @@ func _ready() -> void:
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(0, 10)
 	info.add_child(bar)
-	info.add_child(UI.label("Adena: %s" % UI.fmt(s["adena"]), 22, UI.GOLD))
+	info.add_child(UI.icon_label(Data.icon("etc_adena_i00"), "Adena: %s" % UI.fmt(s["adena"]), 22, UI.GOLD, 28))
 	info.add_child(UI.label("HP %d   MP %d" % [st["max_hp"], st["max_mp"]], 20))
 	info.add_child(UI.label("P.Atk %d   P.Def %d" % [st["patk"], st["pdef"]], 20))
 	var wid: String = s["equip"].get("weapon", "")
 	if Data.items.has(wid):
-		info.add_child(UI.label("Arma: %s [%s]" % [Data.items[wid]["name"], Data.items[wid]["grade"]], 18, UI.grade_color(Data.items[wid]["grade"])))
-	var sk: Array = []
+		info.add_child(UI.icon_label(Data.item_icon(wid), "%s [%s]" % [Data.items[wid]["name"], Data.items[wid]["grade"]], 18, UI.grade_color(Data.items[wid]["grade"]), 32))
+	var skrow := UI.hbox(6)
+	skrow.add_child(UI.label("Skills:", 16, UI.DIM))
 	for sid in Data.unlocked_skills():
-		sk.append(Data.skills[sid]["name"])
-	info.add_child(UI.label("Skills: " + (", ".join(sk) if sk.size() > 0 else "-"), 16, UI.DIM))
+		var ic := UI.icon_rect(Data.skill_icon(sid), 32)
+		ic.tooltip_text = Data.skills[sid]["name"]
+		skrow.add_child(ic)
+	info.add_child(skrow)
 	var stats: Dictionary = s["stats"]
 	info.add_child(UI.label("Cacerías %d · Victorias %d · Muertes %d · Kills %s" % [stats["runs"], stats["victories"], stats["deaths"], UI.fmt(int(stats["kills"]))], 15, UI.DIM))
 
@@ -59,16 +63,16 @@ func _ready() -> void:
 	cols.add_child(npcs)
 	npcs.add_child(UI.button("Ir a cazar: Isla Parlante (10 min)", func(): main.goto("battle", {"zone": "talking_island"}), 24, 70))
 	npcs.add_child(UI.button("Equipo e inventario", func(): main.goto("equip")))
-	var buffer := UI.button("Buffer · buffs permanentes por nivel (v0.2)", Callable())
+	var buffer := UI.button("Buffer · buffs permanentes por nivel (v0.3)", Callable())
 	buffer.disabled = true
 	npcs.add_child(buffer)
-	var smith := UI.button("Herrero · Enchant de armas y armaduras (v0.2)", Callable())
+	var smith := UI.button("Herrero · Enchant de armas y armaduras (v0.3)", Callable())
 	smith.disabled = true
 	npcs.add_child(smith)
-	var shop := UI.button("Tienda · pociones y Soulshots (v0.2)", Callable())
+	var shop := UI.button("Tienda · pociones y Soulshots (v0.3)", Callable())
 	shop.disabled = true
 	npcs.add_child(shop)
-	var master := UI.button("Maestro de clase · 1ª profesión Lv 20 (v0.3)", Callable())
+	var master := UI.button("Maestro de clase · 1ª profesión Lv 20 (v0.4)", Callable())
 	master.disabled = true
 	npcs.add_child(master)
 	npcs.add_child(UI.button("Menú principal", func(): main.goto("title")))

@@ -6,10 +6,10 @@ var args: Dictionary = {}
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	UI.background(self)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(center)
 	var p := UI.panel(Vector2(560, 0))
 	center.add_child(p)
@@ -31,7 +31,7 @@ func _ready() -> void:
 	v.add_child(UI.label("XP obtenida: %s" % UI.fmt(int(args.get("xp", 0))), 22))
 	if int(args.get("levels", 0)) > 0:
 		v.add_child(UI.label("Niveles subidos: +%d (ahora Lv %d)" % [args["levels"], Data.save["level"]], 22, UI.SYS))
-	v.add_child(UI.label("Adena: +%s" % UI.fmt(int(args.get("adena", 0))), 22, UI.GOLD))
+	v.add_child(UI.icon_label(Data.icon("etc_adena_i00"), "Adena: +%s" % UI.fmt(int(args.get("adena", 0))), 22, UI.GOLD, 28))
 	if outcome == "victory":
 		v.add_child(UI.label("Bono de victoria incluido", 16, UI.DIM))
 	if int(args.get("xp_lost", 0)) > 0:
@@ -40,5 +40,5 @@ func _ready() -> void:
 	if found.size() > 0:
 		v.add_child(UI.label("Objetos encontrados:", 22, UI.GOLD))
 		for iid in found:
-			v.add_child(UI.label("  [%s] %s" % [Data.items[iid]["grade"], Data.items[iid]["name"]], 20, UI.grade_color(Data.items[iid]["grade"])))
+			v.add_child(UI.icon_label(Data.item_icon(iid), "[%s] %s" % [Data.items[iid]["grade"], Data.items[iid]["name"]], 20, UI.grade_color(Data.items[iid]["grade"]), 32))
 	v.add_child(UI.button("Volver a la aldea", func(): main.goto("town")))

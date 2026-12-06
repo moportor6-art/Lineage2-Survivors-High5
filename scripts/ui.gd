@@ -48,9 +48,38 @@ static func button(text: String, cb: Callable, size: int = 22, min_h: int = 58) 
 	b.add_theme_stylebox_override("pressed", _box(Color("#3a3142"), GOLD_LIGHT))
 	b.add_theme_stylebox_override("disabled", _box(Color("#141317"), Color("#3a3640")))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(_click)
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	return b
+
+
+static func _click() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree and tree.root.has_node("Audio"):
+		tree.root.get_node("Audio").sfx("click_01", -6.0, 0.03, 0.0)
+
+
+## Icono del cliente dentro de la interfaz.
+static func icon_rect(tex: Texture2D, px: int = 40) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex
+	t.custom_minimum_size = Vector2(px, px)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	return t
+
+
+## Fila: icono + texto.
+static func icon_label(tex: Texture2D, text: String, size: int = 20, color: Color = TEXT, px: int = 36) -> HBoxContainer:
+	var h := hbox(8)
+	if tex:
+		h.add_child(icon_rect(tex, px))
+	var l := label(text, size, color)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	return h
 
 
 static func panel(min_size: Vector2 = Vector2.ZERO) -> PanelContainer:
@@ -68,7 +97,7 @@ static func panel(min_size: Vector2 = Vector2.ZERO) -> PanelContainer:
 static func background(parent: Control, color: Color = BG) -> ColorRect:
 	var r := ColorRect.new()
 	r.color = color
-	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(r)
 	return r
