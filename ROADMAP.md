@@ -3,9 +3,9 @@
 ## Hecho
 - **0.1** · Núcleo survivor: Human Fighter, aldea, equipo NG/D, cacería de 10 min, jefes, bendiciones.
 - **0.2** · Iconos, sonidos y música reales del cliente. Actualizador desde la app y Releases.
+- **0.3** · Datos reales de High Five (datapack L2J Mobius + cliente): stats por nivel de las 103 clases, fórmulas de L2, árboles de skills, pasivas reales, ~950 armas/armaduras NG/D/B/S, monstruos reales de la Isla Parlante, XP oficial x1.
 
 ## Camino a 1.0
-- **0.3 · Datos reales**: `.dat` del cliente → JSON (nombres, stats e iconos reales de skills, armas, armaduras, monstruos). Grados NG → D → B → S.
 - **0.4 · Mundo real**: suelo de cada zona con texturas del cliente, mapa del mundo para elegir zona, Isla Parlante y Ruins of Agony.
 - **0.5 · Gráficos reales**: Human Fighter y monstruos renderizados desde sus modelos 3D (caminar, atacar, morir); efectos de skills.
 - **0.6 · Economía**: Buffer de pago (buffs permanentes por nivel con iconos), tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).

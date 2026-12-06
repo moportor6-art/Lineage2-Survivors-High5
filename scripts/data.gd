@@ -1,35 +1,66 @@
 extends Node
-## Autoload "Data": carga los JSON del juego y maneja la partida guardada.
+## Autoload "Data": datos reales de L2 High Five (data/gen, generados con tools/build_data.py),
+## motor de stats con las fórmulas de L2 y la partida guardada.
 
 const SAVE_PATH := "user://save.json"
 const SETTINGS_PATH := "user://settings.json"
 const REPO := "moportor6-art/lineage2-survivors-high5"
 const MAX_LEVEL := 85
-const SLOTS := ["weapon", "head", "chest", "legs", "gloves", "feet"]
-const SLOT_NAMES := {"weapon": "Arma", "head": "Casco", "chest": "Torso", "legs": "Piernas", "gloves": "Guantes", "feet": "Botas"}
-## Nivel mínimo para usar cada grado (como en High Five).
+const XP_RATE := 1.0
+const ADENA_RATE := 1.0
+const SLOTS := ["weapon", "shield", "head", "chest", "legs", "gloves", "feet", "neck", "ear1", "ear2", "finger1", "finger2"]
+const SLOT_NAMES := {"weapon": "Arma", "shield": "Escudo", "head": "Casco", "chest": "Torso", "legs": "Piernas",
+	"gloves": "Guantes", "feet": "Botas", "neck": "Collar", "ear1": "Arete", "ear2": "Arete", "finger1": "Anillo", "finger2": "Anillo"}
+## Grados que usa el juego y nivel mínimo (Expertise de High Five).
 const GRADE_LEVEL := {"NG": 1, "D": 20, "B": 52, "S": 76}
+## Skills del árbol que no sirven en un survivor.
+const IGNORED_SKILLS := [1320, 1322, 239, 226, 1321, 248, 1368, 1312]
 
 var classes: Dictionary = {}
 var skills: Dictionary = {}
-var monsters: Dictionary = {}
 var items: Dictionary = {}
+var npcs: Dictionary = {}
+var tables: Dictionary = {}
 var zones: Dictionary = {}
 var save: Dictionary = {}
 var settings: Dictionary = {"music": true, "sfx": true}
 var VERSION: String = str(ProjectSettings.get_setting("application/config/version", "0.0"))
 var _icon_cache: Dictionary = {}
+var _stats_cache: Dictionary = {}
+var migrated_from := ""
 
 
 func _ready() -> void:
-	classes = _load_json("res://data/classes.json")
-	skills = _load_json("res://data/skills.json")
-	monsters = _load_json("res://data/monsters.json")
-	items = _load_json("res://data/items.json")
+	classes = _load_json("res://data/gen/classes.json")
+	skills = _load_json("res://data/gen/skills.json")
+	items = _load_json("res://data/gen/items.json")
+	npcs = _load_json("res://data/gen/npcs.json")
+	tables = _load_json("res://data/gen/tables.json")
 	zones = _load_json("res://data/zones.json")
 	_setup_input()
 	_load_settings()
 	load_game()
+
+
+func _load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("No se pudo abrir " + path)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary:
+		return parsed
+	push_error("JSON inválido: " + path)
+	return {}
+
+
+## WASD además de flechas para jugar en PC.
+func _setup_input() -> void:
+	var keys := {"ui_left": KEY_A, "ui_right": KEY_D, "ui_up": KEY_W, "ui_down": KEY_S}
+	for action in keys.keys():
+		var ev := InputEventKey.new()
+		ev.physical_keycode = keys[action]
+		InputMap.action_add_event(action, ev)
 
 
 func _load_settings() -> void:
@@ -47,7 +78,8 @@ func save_settings() -> void:
 		f.store_string(JSON.stringify(settings))
 
 
-## Icono del cliente (assets/icons/<nombre>.png) o null.
+# ---------------------------------------------------------------- iconos
+
 func icon(name: String) -> Texture2D:
 	if name == "":
 		return null
@@ -67,40 +99,12 @@ func skill_icon(skill_id: String) -> Texture2D:
 	return icon(skills.get(skill_id, {}).get("icon", ""))
 
 
-## WASD además de flechas para jugar en PC.
-func _setup_input() -> void:
-	var keys := {"ui_left": KEY_A, "ui_right": KEY_D, "ui_up": KEY_W, "ui_down": KEY_S}
-	for action in keys.keys():
-		var ev := InputEventKey.new()
-		ev.physical_keycode = keys[action]
-		InputMap.action_add_event(action, ev)
-
-
-func _load_json(path: String) -> Dictionary:
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		push_error("No se pudo abrir " + path)
-		return {}
-	var parsed = JSON.parse_string(f.get_as_text())
-	if parsed is Dictionary:
-		return parsed
-	push_error("JSON inválido: " + path)
-	return {}
-
-
 # ---------------------------------------------------------------- guardado
 
 func default_save() -> Dictionary:
 	return {
-		"version": VERSION,
-		"has_char": false,
-		"name": "",
-		"class_id": "",
-		"level": 1,
-		"xp": 0,
-		"adena": 0,
-		"equip": {},
-		"inventory": [],
+		"version": VERSION, "has_char": false, "name": "", "class_id": "",
+		"level": 1, "xp": 0, "adena": 0, "equip": {}, "inventory": [],
 		"stats": {"runs": 0, "kills": 0, "victories": 0, "deaths": 0},
 	}
 
@@ -119,6 +123,23 @@ func load_game() -> void:
 	save["level"] = int(save["level"])
 	save["xp"] = int(save["xp"])
 	save["adena"] = int(save["adena"])
+	_migrate()
+
+
+## Partidas de la 0.1/0.2: los objetos y la clase cambiaron a los datos reales.
+func _migrate() -> void:
+	if not save.get("has_char", false):
+		return
+	if classes.has(str(save["class_id"])):
+		return
+	migrated_from = str(save.get("version", "0.2"))
+	save["class_id"] = "0"
+	save["xp"] = 0
+	save["level"] = clampi(int(save["level"]), 1, 20)
+	save["inventory"] = []
+	save["equip"] = {}
+	_give_start_equip()
+	save_game()
 
 
 func save_game() -> void:
@@ -133,10 +154,18 @@ func new_character(char_name: String, class_id: String) -> void:
 	save["has_char"] = true
 	save["name"] = char_name
 	save["class_id"] = class_id
-	var start: Dictionary = classes[class_id].get("start_equip", {})
-	for slot in start.keys():
-		save["equip"][slot] = start[slot]
+	_give_start_equip()
 	save_game()
+	invalidate()
+
+
+func _give_start_equip() -> void:
+	for iid in classes[str(save["class_id"])].get("start", []):
+		var sid := str(int(iid))
+		if not items.has(sid):
+			continue
+		save["inventory"].append(sid)
+		auto_equip_if_better(sid, false)
 
 
 func delete_character() -> void:
@@ -144,10 +173,16 @@ func delete_character() -> void:
 	save_game()
 
 
-# ---------------------------------------------------------------- progreso
+# ---------------------------------------------------------------- experiencia
+
+func exp_total(level: int) -> int:
+	return int(tables["exp"].get(str(level), 0))
+
 
 func xp_to_next(level: int) -> int:
-	return int(60.0 * pow(float(level), 1.9)) + 40
+	if level >= MAX_LEVEL:
+		return 1
+	return max(1, exp_total(level + 1) - exp_total(level))
 
 
 ## Suma XP. Devuelve cuántos niveles subió.
@@ -162,90 +197,292 @@ func add_xp(amount: int) -> int:
 		ups += 1
 	if save["level"] >= MAX_LEVEL:
 		save["xp"] = 0
+	if ups > 0:
+		invalidate()
 	return ups
 
 
-## Penalización de muerte estilo L2: pierdes un % de la XP del nivel actual.
+## Penalización de muerte: 4% de la XP del nivel. Lucky la evita hasta Lv 9.
 func death_penalty() -> int:
+	if int(save["level"]) <= 9 and learned_skills().has("194"):
+		return 0
 	var lost := int(xp_to_next(save["level"]) * 0.04)
 	lost = min(lost, int(save["xp"]))
 	save["xp"] -= lost
 	return lost
 
 
-func can_equip(item_id: String) -> bool:
+# ---------------------------------------------------------------- equipo
+
+func item_grade_ok(item_id: String) -> bool:
 	if not items.has(item_id):
 		return false
-	return save["level"] >= GRADE_LEVEL.get(items[item_id]["grade"], 1)
+	return save["level"] >= int(GRADE_LEVEL.get(items[item_id]["grade"], 1))
+
+
+func can_equip(item_id: String) -> bool:
+	return item_grade_ok(item_id)
+
+
+func slot_for(item_id: String) -> String:
+	var s: String = items[item_id]["slot"]
+	if s == "ear":
+		return "ear2" if save["equip"].get("ear1", "") != "" and save["equip"].get("ear2", "") == "" else "ear1"
+	if s == "finger":
+		return "finger2" if save["equip"].get("finger1", "") != "" and save["equip"].get("finger2", "") == "" else "finger1"
+	return s
 
 
 func equip(item_id: String) -> void:
-	var it: Dictionary = items[item_id]
-	var slot: String = it["slot"]
 	var inv: Array = save["inventory"]
 	var idx := inv.find(item_id)
 	if idx == -1:
 		return
+	var it: Dictionary = items[item_id]
+	var slot := slot_for(item_id)
 	inv.remove_at(idx)
-	if save["equip"].has(slot) and save["equip"][slot] != "":
-		inv.append(save["equip"][slot])
+	_unequip(slot)
+	if it.get("two_hand", false):
+		_unequip("shield")
+	if slot == "shield":
+		var w: String = save["equip"].get("weapon", "")
+		if w != "" and items.get(w, {}).get("two_hand", false):
+			_unequip("weapon")
+	if it.get("full", false):
+		_unequip("legs")
+	if slot == "legs":
+		var c: String = save["equip"].get("chest", "")
+		if c != "" and items.get(c, {}).get("full", false):
+			_unequip("chest")
 	save["equip"][slot] = item_id
+	invalidate()
 	save_game()
+
+
+func _unequip(slot: String) -> void:
+	var cur: String = save["equip"].get(slot, "")
+	if cur != "":
+		save["inventory"].append(cur)
+	save["equip"].erase(slot)
 
 
 func item_value(item_id: String) -> float:
 	var it: Dictionary = items[item_id]
-	return float(it.get("patk", 0)) + float(it.get("pdef", 0))
+	return float(it.get("patk", 0)) * 2.0 + float(it.get("matk", 0)) * 0.5 + float(it.get("pdef", 0)) + float(it.get("mdef", 0))
 
 
-## Si el objeto nuevo es mejor que lo equipado y se puede usar, lo equipa.
-func auto_equip_if_better(item_id: String) -> bool:
+## Equipa automáticamente si es mejor que lo actual (sin cambiar de tipo de arma).
+func auto_equip_if_better(item_id: String, do_save: bool = true) -> bool:
 	if not can_equip(item_id):
 		return false
-	var slot: String = items[item_id]["slot"]
+	var it: Dictionary = items[item_id]
+	var slot := slot_for(item_id)
 	var cur: String = save["equip"].get(slot, "")
+	if slot == "weapon" and cur != "" and items[cur]["wtype"] != it["wtype"]:
+		return false
+	if slot == "shield":
+		var w: String = save["equip"].get("weapon", "")
+		if w != "" and items[w].get("two_hand", false):
+			return false
 	if cur == "" or item_value(item_id) > item_value(cur):
 		equip(item_id)
 		return true
+	if not do_save:
+		return false
 	return false
 
 
-## Estadísticas del personaje (sin bonos temporales de la partida).
-func compute_stats() -> Dictionary:
-	var c: Dictionary = classes[save["class_id"]]
-	var b: Dictionary = c["base"]
-	var g: Dictionary = c["growth"]
-	var lv: int = save["level"]
-	var s := {
-		"max_hp": float(b["hp"]) + float(g["hp"]) * (lv - 1),
-		"max_mp": float(b["mp"]) + float(g["mp"]) * (lv - 1),
-		"patk": float(b["patk"]) + float(g["patk"]) * (lv - 1),
-		"pdef": float(b["pdef"]) + float(g["pdef"]) * (lv - 1),
-		"speed": float(b["speed"]),
-		"atk_speed": float(b["atk_speed"]),
-		"crit": float(b["crit"]),
-		"hp_regen": float(b["hp_regen"]) + lv * 0.08,
-		"mp_regen": float(b["mp_regen"]) + lv * 0.06,
-	}
-	for slot in save["equip"].keys():
-		var iid: String = save["equip"][slot]
-		if items.has(iid):
-			s["patk"] += float(items[iid].get("patk", 0))
-			s["pdef"] += float(items[iid].get("pdef", 0))
-	var patk_pct := 0.0
-	var pdef_pct := 0.0
-	for p in c.get("passives", []):
-		if lv >= int(p["level"]):
-			patk_pct += float(p.get("patk_pct", 0.0))
-			pdef_pct += float(p.get("pdef_pct", 0.0))
-	s["patk"] *= 1.0 + patk_pct
-	s["pdef"] *= 1.0 + pdef_pct
-	return s
+func weapon_type() -> String:
+	var w: String = save["equip"].get("weapon", "")
+	return items[w]["wtype"] if items.has(w) else "FIST"
 
 
-func unlocked_skills() -> Array:
-	var out: Array = []
-	for sid in classes[save["class_id"]].get("skills", []):
-		if skills.has(sid) and save["level"] >= int(skills[sid]["unlock"]):
-			out.append(sid)
+func armor_type() -> String:
+	var c: String = save["equip"].get("chest", "")
+	return items[c].get("atype", "NONE") if items.has(c) else "NONE"
+
+
+# ---------------------------------------------------------------- skills
+
+## Skills aprendidas: id -> nivel (la más alta permitida por el nivel del personaje).
+func learned_skills() -> Dictionary:
+	var out := {}
+	var lv := int(save["level"])
+	var cid := str(save["class_id"])
+	while classes.has(cid):
+		for s in classes[cid].get("tree", []):
+			var sid := str(int(s[0]))
+			if int(s[0]) in IGNORED_SKILLS or not skills.has(sid):
+				continue
+			if int(s[2]) <= lv and int(s[1]) > int(out.get(sid, 0)):
+				out[sid] = int(s[1])
+		cid = str(int(classes[cid]["parent"]))
 	return out
+
+
+func skill_level_data(sid: String, lvl: int) -> Dictionary:
+	var arr: Array = skills[sid]["lv"]
+	return arr[clampi(lvl - 1, 0, arr.size() - 1)]
+
+
+## Skills activas que se pueden usar con el arma actual.
+func active_skills() -> Array:
+	var out: Array = []
+	var wt := weapon_type()
+	var ls := learned_skills()
+	for sid in ls.keys():
+		var sk: Dictionary = skills[sid]
+		if sk["op"] != "A1" and sk["op"] != "A2":
+			continue
+		var w: Array = sk.get("weapon", [])
+		if w.size() > 0 and not w.has(wt):
+			continue
+		if not _is_usable_effect(sk):
+			continue
+		out.append(sid)
+	out.sort()
+	return out
+
+
+func passive_skills() -> Array:
+	var out: Array = []
+	var ls := learned_skills()
+	for sid in ls.keys():
+		if skills[sid]["op"] == "P":
+			out.append(sid)
+	out.sort()
+	return out
+
+
+const USABLE_EFFECTS := ["PhysicalDamage", "FatalBlow", "MagicalDamage", "EnergyAttack", "Buff", "Heal", "HealPercent"]
+
+
+func _is_usable_effect(sk: Dictionary) -> bool:
+	if str(sk["name"]).begins_with("Aura Bird"):
+		return false
+	for e in sk.get("effects", []):
+		if e in USABLE_EFFECTS:
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- stats (fórmulas de L2)
+
+func invalidate() -> void:
+	_stats_cache = {}
+
+
+func _bonus(stat: String, value: int) -> float:
+	var arr: Array = tables["stat_bonus"].get(stat, [])
+	if arr.is_empty():
+		return 1.0
+	return float(arr[clampi(value, 0, arr.size() - 1)])
+
+
+## Aplica modificadores [stat, op, val, condiciones] a un diccionario de multiplicadores/sumas.
+func collect_mods(mods: Array, acc: Dictionary) -> void:
+	var wt := weapon_type()
+	var at := armor_type()
+	for m in mods:
+		var kinds: Array = m[3]
+		if kinds.size() > 0 and not (kinds.has(wt) or kinds.has(at)):
+			continue
+		var stat: String = m[0]
+		var v := float(m[2]) if m[2] != null else 0.0
+		var e: Dictionary = acc.get(stat, {"add": 0.0, "mul": 1.0})
+		match m[1]:
+			"add": e["add"] += v
+			"sub": e["add"] -= v
+			"mul": e["mul"] *= v
+			"div": e["mul"] /= max(0.0001, v)
+		acc[stat] = e
+
+
+func apply_mod(acc: Dictionary, stat: String, base: float) -> float:
+	if not acc.has(stat):
+		return base
+	return base * acc[stat]["mul"] + acc[stat]["add"]
+
+
+## Stats del personaje con equipo y pasivas (sin bonos temporales de la partida).
+func compute_stats() -> Dictionary:
+	if not _stats_cache.is_empty():
+		return _stats_cache.duplicate()
+	var c: Dictionary = classes[str(save["class_id"])]
+	var t: Dictionary = c["tpl"]
+	var lv := int(save["level"])
+	var lm := (lv + 89.0) / 100.0
+	var lrow: Array = t["lvl"][clampi(lv - 1, 0, t["lvl"].size() - 1)]
+	var eq: Dictionary = save["equip"]
+	var w: Dictionary = items.get(eq.get("weapon", ""), {})
+	var str_b := _bonus("STR", int(t["STR"]))
+	var con_b := _bonus("CON", int(t["CON"]))
+	var dex_b := _bonus("DEX", int(t["DEX"]))
+	var int_b := _bonus("INT", int(t["INT"]))
+	var men_b := _bonus("MEN", int(t["MEN"]))
+	var wit_b := _bonus("WIT", int(t["WIT"]))
+
+	var s := {}
+	s["max_hp"] = float(lrow[0]) * con_b
+	s["max_mp"] = float(lrow[1]) * men_b
+	s["hp_regen"] = float(lrow[3]) * con_b * lm / 3.0
+	s["mp_regen"] = float(lrow[4]) * men_b * lm / 3.0
+	s["patk"] = float(w.get("patk", t["pAtk"])) * str_b * lm
+	s["matk"] = float(w.get("matk", t["mAtk"])) * int_b * int_b * lm * lm
+	s["atk_spd"] = float(w.get("spd", t["pAtkSpd"])) * dex_b
+	s["cast_spd"] = 333.0 * wit_b
+	s["crit"] = float(w.get("crit", t["crit"])) * dex_b * 10.0
+	s["crit_dmg"] = 2.0
+	s["speed"] = float(t["run"]) * dex_b
+	s["evasion"] = sqrt(float(t["DEX"])) * 6.0 + lv
+	s["range"] = float(w.get("range", 20))
+	# defensa: cada parte usa el objeto equipado o la base desnuda de la clase
+	var base_pdef: Dictionary = t["pDef"]
+	var pdef := 0.0
+	var part_slot := {"chest": "chest", "legs": "legs", "head": "head", "feet": "feet", "gloves": "gloves"}
+	var full: bool = items.get(eq.get("chest", ""), {}).get("full", false)
+	for part in part_slot.keys():
+		var iid: String = eq.get(part, "")
+		if part == "legs" and full:
+			continue
+		if items.has(iid):
+			pdef += float(items[iid].get("pdef", 0))
+		else:
+			pdef += float(base_pdef.get(part, 0))
+	pdef += float(base_pdef.get("underwear", 0)) + float(base_pdef.get("cloak", 0))
+	if items.has(eq.get("shield", "")):
+		s["shield"] = float(items[eq["shield"]].get("shield", 0))
+	s["pdef"] = pdef * lm
+	var base_mdef: Dictionary = t["mDef"]
+	var mdef := 0.0
+	var jewel := {"neck": "neck", "rear": "ear1", "lear": "ear2", "rfinger": "finger1", "lfinger": "finger2"}
+	for part in jewel.keys():
+		var iid: String = eq.get(jewel[part], "")
+		mdef += float(items[iid].get("mdef", 0)) if items.has(iid) else float(base_mdef.get(part, 0))
+	s["mdef"] = mdef * men_b * lm
+
+	# pasivas (lo importante del juego)
+	var acc := {}
+	var ls := learned_skills()
+	for sid in ls.keys():
+		if skills[sid]["op"] == "P":
+			collect_mods(skill_level_data(sid, ls[sid])["mods"], acc)
+	s = apply_mods_to_stats(s, acc)
+	s["mystic"] = c.get("mystic", false)
+	_stats_cache = s
+	return s.duplicate()
+
+
+## Traduce los nombres de stat de L2 a los del juego.
+const STAT_MAP := {"pAtk": "patk", "mAtk": "matk", "pDef": "pdef", "mDef": "mdef", "maxHp": "max_hp",
+	"maxMp": "max_mp", "pAtkSpd": "atk_spd", "mAtkSpd": "cast_spd", "rCrit": "crit", "cAtk": "crit_dmg",
+	"runSpd": "speed", "regHp": "hp_regen", "regMp": "mp_regen", "rEvas": "evasion", "sDef": "shield"}
+
+
+func apply_mods_to_stats(s: Dictionary, acc: Dictionary) -> Dictionary:
+	for l2stat in acc.keys():
+		var k: String = STAT_MAP.get(l2stat, "")
+		if k == "" or not s.has(k):
+			continue
+		s[k] = apply_mod(acc, l2stat, float(s[k]))
+	return s

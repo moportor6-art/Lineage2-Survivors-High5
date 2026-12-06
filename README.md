@@ -18,7 +18,14 @@ Entra a la última ejecución y baja `L2Survivors-android` (APK) o `L2Survivors-
 - Drops de adena y equipo NG / grado D (D usable desde Lv 20).
 - Joystick táctil (izquierda) y WASD/flechas en PC.
 
+## Datos reales (v0.3)
+`tools/build_data.py` genera `data/gen/*.json` desde el datapack L2J Mobius High Five y copia los iconos del cliente.
+Stats con las fórmulas de L2 (STR/CON/DEX, nivel, equipo por partes), pasivas reales y monstruos escalados al nivel del jugador.
+
 ## Hoja de ruta
+Ver `ROADMAP.md`.
+
+## Hoja de ruta (inicial)
 - 0.2: Buffer de pago con buffs permanentes por nivel, herrero de enchant, tienda (pociones, Soulshots).
 - 0.3: Maestro de clase y 1ª profesión (Lv 20) con su quest.
 - Después: más razas, grados B y S, más zonas, quests repetibles, 2ª y 3ª profesión.

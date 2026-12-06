@@ -191,28 +191,36 @@ func _draw_hud() -> void:
 	root.draw_rect(Rect2(Vector2(0, vs.y - 10), Vector2(vs.x * frac, 10)), Color("#c9a24a"))
 	_text(Vector2(0, vs.y - 14), "XP %.2f%%" % (frac * 100.0), 14, Color.WHITE, vs.x, HORIZONTAL_ALIGNMENT_CENTER)
 
-	# skills abajo a la derecha
+	# skills activas abajo a la derecha (iconos reales)
 	var i := 0
 	for sid in pl.skills:
 		var sk: Dictionary = Data.skills[sid]
+		var lvd: Dictionary = Data.skill_level_data(sid, pl.skill_lv.get(sid, 1))
 		var pos := Vector2(vs.x - 84 - i * 76, vs.y - 96)
-		var col := Color(sk.get("color", "#ffffff"))
 		var tex := Data.skill_icon(sid)
 		if tex:
 			root.draw_texture_rect(tex, Rect2(pos, Vector2(68, 68)), false)
 		else:
-			root.draw_rect(Rect2(pos, Vector2(68, 68)), col.darkened(0.6))
-			_text(pos + Vector2(0, 42), sk["short"], 22, Color.WHITE, 68, HORIZONTAL_ALIGNMENT_CENTER)
-		root.draw_rect(Rect2(pos, Vector2(68, 68)), col, false, 2.0)
+			root.draw_rect(Rect2(pos, Vector2(68, 68)), Color(0.2, 0.2, 0.25))
+			_text(pos + Vector2(0, 42), sk["name"].substr(0, 2), 22, Color.WHITE, 68, HORIZONTAL_ALIGNMENT_CENTER)
+		root.draw_rect(Rect2(pos, Vector2(68, 68)), UI.GOLD, false, 2.0)
 		var cd: float = pl.skill_t.get(sid, 0.0)
 		if cd > 0.0:
-			var full: float = float(sk["cooldown"]) * (1.0 - st["cdr"])
+			var full: float = max(float(lvd["reuse"]) / 1000.0, 1.0) * pl.SKILL_CD_FACTOR * (1.0 - st["cdr"])
 			var k := clampf(cd / full, 0.0, 1.0)
 			root.draw_rect(Rect2(pos, Vector2(68, 68 * k)), Color(0, 0, 0, 0.6))
-		elif pl.mp < float(sk["mp"]):
+		elif pl.mp < float(lvd["mp"]):
 			root.draw_rect(Rect2(pos, Vector2(68, 68)), Color(0, 0, 0.3, 0.5))
-		_text(pos + Vector2(0, 64), "%d MP" % int(sk["mp"]), 12, Color("#9ec3ff"), 68, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(pos + Vector2(0, 64), "%d MP" % int(lvd["mp"]), 12, Color("#9ec3ff"), 68, HORIZONTAL_ALIGNMENT_CENTER)
 		i += 1
+	# auto-buffs activos con su icono (arriba, bajo la ficha)
+	var bx := 14.0
+	for sid in pl.buffs.keys():
+		var tex := Data.skill_icon(sid)
+		if tex:
+			root.draw_texture_rect(tex, Rect2(Vector2(bx, 124), Vector2(28, 28)), false)
+			_text(Vector2(bx, 162), "%d" % int(pl.buffs[sid]), 12, Color.WHITE, 28, HORIZONTAL_ALIGNMENT_CENTER)
+			bx += 32.0
 
 	# mensajes del sistema (estilo chat de L2)
 	var y := vs.y - 30

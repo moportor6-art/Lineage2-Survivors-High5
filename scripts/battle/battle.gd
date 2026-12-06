@@ -6,6 +6,7 @@ const PlayerScript := preload("res://scripts/battle/player.gd")
 const HudScript := preload("res://scripts/battle/hud.gd")
 const TILE := 128.0
 const SEP_CELL := 40.0
+const MOB_HP_FACTOR := 0.4
 
 const BLESSINGS := [
 	{"key": "patk", "amount": 0.12, "name": "Furia", "desc": "+12% P.Atk"},
@@ -134,19 +135,19 @@ func _update_spawns(delta: float) -> void:
 	while spawn_acc >= 1.0:
 		spawn_acc -= 1.0
 		if enemies.size() < int(w["max"]):
-			var pool: Array = w["monsters"]
-			spawn_enemy(pool[randi() % pool.size()], _edge_pos())
+			var pool: Array = w["npcs"]
+			spawn_enemy(str(int(pool[randi() % pool.size()])), _edge_pos())
 	var mb: Dictionary = zone.get("miniboss", {})
 	if not miniboss_spawned and mb.size() > 0 and time >= float(mb["at"]):
 		miniboss_spawned = true
-		spawn_enemy(mb["id"], _edge_pos())
-		hud.message("¡%s ha aparecido!" % Data.monsters[mb["id"]]["name"], Color("#ffb060"))
+		var e := spawn_enemy(str(int(mb["npc"])), _edge_pos(), mb)
+		hud.message("¡%s ha aparecido!" % e["name"], Color("#ffb060"))
 	var bd: Dictionary = zone.get("boss", {})
 	if not boss_spawned and bd.size() > 0 and time >= float(bd["at"]):
 		boss_spawned = true
-		boss = spawn_enemy(bd["id"], _edge_pos())
+		boss = spawn_enemy(str(int(bd["npc"])), _edge_pos(), bd)
 		Audio.music("BS01_A")
-		hud.message("¡El jefe %s ha aparecido! Derrótalo para ganar." % Data.monsters[bd["id"]]["name"], Color("#ff7060"))
+		hud.message("¡El jefe %s ha aparecido! Derrótalo para ganar." % boss["name"], Color("#ff7060"))
 
 
 func _edge_pos() -> Vector2:
@@ -155,27 +156,50 @@ func _edge_pos() -> Vector2:
 	return player.position + Vector2.from_angle(randf() * TAU) * r
 
 
-func spawn_enemy(mid: String, pos: Vector2) -> Dictionary:
-	var d: Dictionary = Data.monsters[mid]
-	var lv := int(Data.save["level"])
+## Escala un stat real del monstruo de su nivel al nivel efectivo (curvas medianas del datapack).
+func _scale(stat: String, base_lvl: int, eff_lvl: int) -> float:
+	var c: Array = Data.tables["curves"][stat]
+	var a: float = c[clampi(base_lvl - 1, 0, c.size() - 1)]
+	var b: float = c[clampi(eff_lvl - 1, 0, c.size() - 1)]
+	return b / max(a, 0.001)
+
+
+func spawn_enemy(nid: String, pos: Vector2, boss_def: Dictionary = {}) -> Dictionary:
+	var d: Dictionary = Data.npcs[nid]
+	var plv := int(Data.save["level"])
+	var base_lvl := int(d["lvl"])
+	# si el jugador supera la zona, los monstruos suben con él (2 niveles por debajo)
+	var eff := maxi(base_lvl, plv - 2)
 	var minutes := time / 60.0
-	var is_boss: bool = d.get("boss", false)
-	var hp_scale := 1.0 + minutes * 0.10 + (lv - 1) * 0.07
+	var lm := (eff + 89.0) / 100.0
+	var is_boss := boss_def.size() > 0
+	# en un survivor los monstruos caen en 2-4 golpes, no en 10 como en el MMO
+	var hp: float = float(d["hp"]) * _scale("hp", base_lvl, eff) * (1.0 + minutes * 0.06) * MOB_HP_FACTOR
+	var atk: float = float(d["patk"]) * _scale("patk", base_lvl, eff) * lm * (1.0 + minutes * 0.04)
+	var pdef: float = float(d["pdef"]) * _scale("pdef", base_lvl, eff) * lm
+	var mdef: float = float(d["mdef"]) * _scale("mdef", base_lvl, eff) * lm
+	var xp: float = float(d["exp"]) * _scale("exp", base_lvl, eff) * Data.XP_RATE
 	if is_boss:
-		hp_scale = 1.0 + (lv - 1) * 0.10
-	var atk_scale := 1.0 + minutes * 0.06 + (lv - 1) * 0.05
-	var xp_scale := (1.0 + (lv - 1) * 0.12) * (1.0 + minutes * 0.05)
+		hp *= float(boss_def.get("hp_mult", 20))
+		atk *= float(boss_def.get("atk_mult", 1.5))
+		xp = max(xp, Data.tables["curves"]["exp"][eff - 1] * Data.XP_RATE) * float(boss_def.get("hp_mult", 20)) * 0.5
+	var look: Array = zone.get("look", {}).get(d["name"], ["beast", "#888888", ""])
+	var ad: Array = d["adena"]
+	if int(ad[1]) <= 0:
+		ad = [eff * 6, eff * 10]
+	var adena_mult: float = Data.ADENA_RATE * _scale("exp", base_lvl, eff)
 	var e := {
-		"id": mid, "name": d["name"], "pos": pos,
-		"hp": float(d["hp"]) * hp_scale, "max_hp": float(d["hp"]) * hp_scale,
-		"atk": float(d["atk"]) * atk_scale, "pdef": float(d["pdef"]),
-		"speed": float(d["speed"]) * randf_range(0.92, 1.08), "radius": float(d["radius"]),
-		"xp": int(float(d["xp"]) * xp_scale), "adena": d["adena"],
-		"color": Color(d["color"]), "shape": d.get("shape", "beast"),
-		"ranged": d.get("ranged", false), "keep": float(d.get("keep", 0)),
-		"shoot_cd": float(d.get("shoot_cd", 2.0)), "shoot_t": randf_range(0.5, 2.0),
+		"id": nid, "name": d["name"], "lvl": eff, "pos": pos,
+		"hp": hp, "max_hp": hp, "atk": atk, "pdef": pdef, "mdef": mdef,
+		"speed": float(d["run"]) * 0.9 * randf_range(0.92, 1.08),
+		"radius": clampf(float(d["radius"]) * 1.3, 9.0, 24.0) * (1.6 if is_boss else 1.0),
+		"xp": int(xp), "adena": [int(ad[0] * adena_mult), int(ad[1] * adena_mult)],
+		"color": Color(look[1]), "shape": look[0], "sfx": look[2],
+		"ranged": d.get("atype", "") == "BOW", "keep": 210.0,
+		"atk_cd": clampf(500.0 / max(float(d["aspd"]), 50.0) * 0.8, 0.6, 2.5),
+		"shoot_t": randf_range(0.5, 2.0),
 		"boss": is_boss, "flash": 0.0, "knock": Vector2.ZERO, "hit_t": 0.3,
-		"dead": false, "face": 1.0, "anim": randf() * TAU, "sfx": d.get("death_sfx", ""),
+		"dead": false, "face": 1.0, "anim": randf() * TAU,
 	}
 	enemies.append(e)
 	return e
@@ -186,7 +210,6 @@ func spawn_enemy(mid: String, pos: Vector2) -> Dictionary:
 func _update_enemies(delta: float) -> void:
 	var ppos: Vector2 = player.position
 	var far := view_size().length() * 0.9 + 200.0
-	# rejilla para separar enemigos sin O(n²)
 	var grid := {}
 	for i in enemies.size():
 		var e: Dictionary = enemies[i]
@@ -210,7 +233,7 @@ func _update_enemies(delta: float) -> void:
 				mv = dir.orthogonal() * 0.6
 			e["shoot_t"] -= delta
 			if e["shoot_t"] <= 0.0 and dist < e["keep"] + 160.0:
-				e["shoot_t"] = e["shoot_cd"]
+				e["shoot_t"] = e["atk_cd"] * 1.6
 				arrows.append({"pos": e["pos"], "vel": dir * 300.0, "dmg": e["atk"], "life": 2.5})
 				Audio.sfx("orc_archer_Atk", -12.0, 0.3)
 		e["pos"] += (mv * e["speed"] + e["knock"]) * delta
@@ -218,7 +241,6 @@ func _update_enemies(delta: float) -> void:
 		e["face"] = -1.0 if to.x < 0 else 1.0
 		e["anim"] += delta * 8.0
 		e["flash"] = max(0.0, e["flash"] - delta)
-		# separación con vecinos de la misma celda
 		var key := Vector2i(floori(e["pos"].x / SEP_CELL), floori(e["pos"].y / SEP_CELL))
 		if grid.has(key):
 			for j in grid[key]:
@@ -230,15 +252,14 @@ func _update_enemies(delta: float) -> void:
 				var dl := diff.length()
 				if dl < min_d and dl > 0.01:
 					e["pos"] += diff / dl * (min_d - dl) * 0.5
-		# demasiado lejos: reaparece cerca del borde
 		if dist > far and not e["boss"]:
 			e["pos"] = _edge_pos()
-		# daño por contacto
-		if dist < e["radius"] + player.radius + 2.0:
+		# golpe cuerpo a cuerpo según su velocidad de ataque real
+		if dist < e["radius"] + player.radius + 4.0:
 			e["hit_t"] -= delta
 			if e["hit_t"] <= 0.0:
 				player.take_damage(e["atk"])
-				e["hit_t"] = 0.9
+				e["hit_t"] = e["atk_cd"]
 		else:
 			e["hit_t"] = min(e["hit_t"] + delta, 0.3)
 
@@ -247,10 +268,20 @@ func _update_arrows(delta: float) -> void:
 	for a in arrows:
 		a["pos"] += a["vel"] * delta
 		a["life"] -= delta
-		if a["pos"].distance_to(player.position) < player.radius + 5.0:
+		if a.get("mine", false):
+			for e in enemies:
+				if not e["dead"] and a["pos"].distance_to(e["pos"]) < e["radius"] + 6.0:
+					damage_enemy(e, 0.0, 0.0, a["vel"].normalized(), 60.0)
+					a["life"] = 0.0
+					break
+		elif a["pos"].distance_to(player.position) < player.radius + 5.0:
 			player.take_damage(a["dmg"])
 			a["life"] = 0.0
 	arrows = arrows.filter(func(a): return a["life"] > 0.0)
+
+
+func shoot_arrow(origin: Vector2, dir: Vector2, _power: float) -> void:
+	arrows.append({"pos": origin, "vel": dir * 750.0, "dmg": 0.0, "life": 0.9, "mine": true})
 
 
 func nearest_enemy(from: Vector2, max_range: float):
@@ -267,14 +298,39 @@ func nearest_enemy(from: Vector2, max_range: float):
 	return best
 
 
-func damage_enemy(e: Dictionary, power: float, crit_bonus: float = 0.0, kdir: Vector2 = Vector2.ZERO, knock: float = 0.0) -> void:
+## Golpe con la fórmula física de L2: 70 × (P.Atk + poder) / P.Def.
+func damage_enemy(e: Dictionary, power: float, crit_bonus: float = 0.0, kdir: Vector2 = Vector2.ZERO, knock: float = 0.0, mult: float = 1.0) -> void:
 	if e["dead"]:
 		return
 	var st: Dictionary = player.stats
-	var crit: bool = randf() < st["crit"] + crit_bonus
-	var dmg: float = st["patk"] * power * 40.0 / (40.0 + e["pdef"]) * randf_range(0.9, 1.1)
+	var crit: bool = randf() < st["crit"] / 1000.0 + crit_bonus
+	var dmg: float = 70.0 * (st["patk"] + power) / max(e["pdef"], 1.0) * mult * randf_range(0.9, 1.1)
+	if crit:
+		dmg *= st["crit_dmg"]
+	_apply_damage(e, dmg, crit, kdir, knock)
+
+
+## Daño mágico de L2: 91 × √M.Atk × poder / M.Def.
+func damage_enemy_magic(e: Dictionary, power: float, kdir: Vector2 = Vector2.ZERO) -> void:
+	if e["dead"]:
+		return
+	var dmg: float = 91.0 * sqrt(max(player.stats["matk"], 1.0)) * power / max(e["mdef"], 1.0) * randf_range(0.9, 1.1)
+	var crit := randf() < 0.05
 	if crit:
 		dmg *= 2.0
+	_apply_damage(e, dmg, crit, kdir, 100.0)
+
+
+func damage_enemy_skill(e: Dictionary, power: float, magic: bool, blow: bool, kdir: Vector2) -> void:
+	if magic:
+		damage_enemy_magic(e, power, kdir)
+	elif blow:
+		damage_enemy(e, power, 0.35, kdir, 120.0, 1.5)
+	else:
+		damage_enemy(e, power, 0.0, kdir, 260.0)
+
+
+func _apply_damage(e: Dictionary, dmg: float, crit: bool, kdir: Vector2, knock: float) -> void:
 	e["hp"] -= dmg
 	e["flash"] = 0.12
 	e["knock"] += kdir * knock * (0.12 if e["boss"] else 1.0)
@@ -284,7 +340,7 @@ func damage_enemy(e: Dictionary, power: float, crit_bonus: float = 0.0, kdir: Ve
 		_kill(e)
 
 
-func hit_arc(origin: Vector2, dir: Vector2, radius: float, arc_deg: float, power: float, knock: float) -> void:
+func hit_arc(origin: Vector2, dir: Vector2, radius: float, arc_deg: float, power: float, crit_bonus: float, knock: float) -> void:
 	var half := deg_to_rad(arc_deg) * 0.5
 	for e in enemies:
 		if e["dead"]:
@@ -294,16 +350,16 @@ func hit_arc(origin: Vector2, dir: Vector2, radius: float, arc_deg: float, power
 			continue
 		if to.length() > 1.0 and absf(dir.angle_to(to)) > half:
 			continue
-		damage_enemy(e, power, 0.0, to.normalized(), knock)
+		damage_enemy(e, power, crit_bonus, to.normalized(), knock)
 
 
-func hit_circle(origin: Vector2, radius: float, power: float, knock: float) -> void:
+func hit_circle_skill(origin: Vector2, radius: float, power: float, magic: bool, blow: bool) -> void:
 	for e in enemies:
 		if e["dead"]:
 			continue
 		var to: Vector2 = e["pos"] - origin
 		if to.length() - e["radius"] <= radius:
-			damage_enemy(e, power, 0.0, to.normalized(), knock)
+			damage_enemy_skill(e, power, magic, blow, to.normalized())
 
 
 func _kill(e: Dictionary) -> void:
@@ -317,7 +373,7 @@ func _kill(e: Dictionary) -> void:
 	if e["boss"]:
 		for k in 8:
 			_add_drop("adena", e["pos"] + Vector2.from_angle(k * TAU / 8.0) * 30.0, amount / 8, "")
-	else:
+	elif randf() < 0.7:
 		_add_drop("adena", e["pos"], amount, "")
 	gain_xp(e["xp"])
 	_roll_loot(e)
@@ -331,26 +387,45 @@ func _kill(e: Dictionary) -> void:
 		victory_t = 3.0
 
 
+## Grado del botín según el nivel del monstruo (High Five: D desde 20, B desde 52, S desde 76).
+func _grade_for(lvl: int) -> String:
+	if lvl >= 76:
+		return "S"
+	if lvl >= 52:
+		return "B"
+	if lvl >= 20:
+		return "D"
+	return "NG"
+
+
+var _loot_pools: Dictionary = {}
+
+
+func _pool(grade: String) -> Array:
+	if not _loot_pools.has(grade):
+		var arr: Array = []
+		for iid in Data.items.keys():
+			var it: Dictionary = Data.items[iid]
+			if it["grade"] == grade and int(it.get("drop", 1)) == 1:
+				arr.append(iid)
+		_loot_pools[grade] = arr
+	return _loot_pools[grade]
+
+
 func _roll_loot(e: Dictionary) -> void:
-	var loot: Dictionary = zone.get("loot", {})
-	var pool_ng: Array = []
-	var pool_d: Array = []
-	for iid in Data.items.keys():
-		if iid.begins_with("squires_"):
-			continue
-		if Data.items[iid]["grade"] == "NG":
-			pool_ng.append(iid)
-		elif Data.items[iid]["grade"] == "D":
-			pool_d.append(iid)
-	var iid := ""
-	if e["boss"]:
-		iid = pool_d[randi() % pool_d.size()] if (is_same(e, boss) or randf() < 0.5) else pool_ng[randi() % pool_ng.size()]
-	elif randf() < float(loot.get("d_chance", 0.0)):
-		iid = pool_d[randi() % pool_d.size()]
-	elif randf() < float(loot.get("ng_chance", 0.0)):
-		iid = pool_ng[randi() % pool_ng.size()]
-	if iid != "":
-		_add_drop("item", e["pos"] + Vector2(0, 12), 0, iid)
+	var chance: float = float(zone.get("loot_chance", 0.005))
+	if not e["boss"] and randf() >= chance:
+		return
+	var grade := _grade_for(int(e["lvl"]) + (4 if e["boss"] else 0))
+	# un poco de suerte: a veces sale del grado siguiente
+	if randf() < 0.08:
+		grade = {"NG": "D", "D": "B", "B": "S", "S": "S"}[grade]
+	var pool := _pool(grade)
+	if pool.is_empty():
+		return
+	var n := 2 if is_same(e, boss) else 1
+	for k in n:
+		_add_drop("item", e["pos"] + Vector2(randf_range(-14, 14), 12), 0, pool[randi() % pool.size()])
 
 
 # ================================================================ drops y XP
@@ -395,7 +470,7 @@ func _pickup(d: Dictionary) -> void:
 
 func gain_xp(amount: int) -> void:
 	xp_gained += amount
-	var before := Data.unlocked_skills()
+	var before := Data.learned_skills()
 	var ups := Data.add_xp(amount)
 	if ups <= 0:
 		return
@@ -405,8 +480,9 @@ func gain_xp(amount: int) -> void:
 	add_fx("ring", player.position, Vector2.ZERO, UI.GOLD, 70.0, 0.6)
 	hud.message("¡Subiste al nivel %d!" % Data.save["level"], UI.GOLD)
 	Audio.sfx("levelup", 0.0, 0.3, 0.0)
-	for sid in Data.unlocked_skills():
-		if not before.has(sid):
+	var now := Data.learned_skills()
+	for sid in now.keys():
+		if not before.has(sid) and not Data.skills[sid]["name"].begins_with("Expertise"):
 			hud.message("Aprendiste la skill %s." % Data.skills[sid]["name"], UI.SYS)
 	Data.save_game()
 	if not hud.bless_open:

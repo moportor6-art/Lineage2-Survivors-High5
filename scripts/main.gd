@@ -6,6 +6,7 @@ const SCREENS := {
 	"create": "res://scripts/screens/create_screen.gd",
 	"town": "res://scripts/screens/town_screen.gd",
 	"equip": "res://scripts/screens/equip_screen.gd",
+	"skills": "res://scripts/screens/skills_screen.gd",
 	"battle": "res://scripts/battle/battle.gd",
 	"results": "res://scripts/screens/results_screen.gd",
 }
@@ -28,7 +29,7 @@ func _ready() -> void:
 ## Prueba automática: crea personaje, juega una cacería sola y sale.
 ## Uso: godot --headless -- --autotest [--invincible]
 func _autotest(invincible: bool) -> void:
-	Data.new_character("Test", "human_fighter")
+	Data.new_character("Test", "0")
 	Engine.time_scale = 8.0
 	goto("battle", {"zone": "talking_island", "autopilot": true, "invincible": invincible})
 	while current != null and current.get("zone_id") != null:
@@ -54,14 +55,15 @@ func goto(screen: String, args: Dictionary = {}) -> void:
 
 ## Capturas de pantalla para revisar la interfaz (pruebas).
 func _shots() -> void:
-	Data.new_character("Aden", "human_fighter")
-	Data.save["inventory"] = ["long_sword", "brigandine_tunic", "leather_boots"]
-	for scr in ["title", "town", "equip"]:
+	Data.new_character("Aden", "0")
+	Data.save["inventory"] += ["2", "128", "352"]
+	Data.add_xp(400000)
+	Data.invalidate()
+	for scr in ["title", "town", "equip", "skills", "create"]:
 		goto(scr)
 		await get_tree().create_timer(0.6).timeout
 		get_viewport().get_texture().get_image().save_png("/tmp/shot_%s.png" % scr)
 	goto("battle", {"zone": "talking_island", "autopilot": true, "invincible": true})
-	Data.add_xp(20000)
 	current.player.refresh_stats(true)
 	await get_tree().create_timer(20.0).timeout
 	get_viewport().get_texture().get_image().save_png("/tmp/shot_battle.png")
