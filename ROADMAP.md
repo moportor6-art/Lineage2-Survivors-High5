@@ -29,7 +29,11 @@
   - Dificultad que sube sin límite: oleadas y jefes cada vez más fuertes, récords por oleada alcanzada.
   - Al llegar a **Lv 76** eliges una clase nueva y vuelves a **Lv 40** con ella.
   - Lo que se acumula son sobre todo las **pasivas y los auto-buffs/toggles** de cada clase (p. ej. Guts y Zealot del Destroyer, masteries de defensa, bonos de magia de fuego del Sorcerer).
-  - Las skills de ataque activas son las de tu clase actual, más unos pocos espacios para activas de clases anteriores.
+  - **Barras de skills** (eliges qué va en cada una, de cualquier clase acumulada):
+    - Ataque: 6 espacios + 2 extra.
+    - Defensivas: 6 espacios.
+    - Buffs: 6 espacios (opcional).
+  - Las pasivas no ocupan espacio: todas se suman siempre. Son el corazón del modo.
   - Ejemplo: empiezas de curandero, luego Destroyer por Guts y Zealot, luego un tanque por sus pasivas de defensa, luego Sorcerer por la magia de fuego.
   - Hasta **18 clases acumuladas** en el mismo personaje.
   - El equipo, los buffs comprados y los enchants se conservan entre clases.
