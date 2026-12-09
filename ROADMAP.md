@@ -48,7 +48,13 @@
   - **Clan**: subir el nivel del clan y aprender sus **habilidades de clan** (pasivas reales); Clan Hall con sus buffs.
 - ⬜ **1.6 · Augmentation y atributos** (fuego, agua, viento, tierra, sagrado, oscuro).
 - ⬜ **1.7 · Seven Signs y mazmorras**: Catacumbas y Necrópolis por oleadas, Ancient Adena, Dimensional Rift y Four Sepulchers.
-- ⬜ **1.8 · Olympiad**: duelos contra rivales de la máquina; Héroes, skills y armas de Héroe.
+- ⬜ **1.8 · Olympiad y Héroes (Coliseo)**:
+  - **Semana de Olympiad**: duelos en el Coliseo contra rivales de la máquina toda la semana (puntos por victoria).
+  - **Raid bosses diarios**: un raid distinto cada día; vencerlos suma puntos de Héroe.
+  - Al cerrar la semana, si cumpliste (puntos de Olympiad + raids diarios), ganas el **rango de Héroe** durante la semana siguiente:
+    - El **brillo/aura de Héroe** alrededor del personaje (con la textura real del cliente).
+    - **Skills de Héroe** y acceso a las **armas de Héroe** reales.
+  - Si la semana siguiente no lo defiendes, se pierde el rango (como en L2).
   - **Armas malditas** (Zariche y Akamanah) como evento raro.
 - ⬜ **1.9 · Asedios**: defender o tomar castillos y fortalezas contra oleadas.
 - ⬜ **2.0 · Jefes épicos y Gracia**: Antharas, Valakas, Frintezza y Freya; Hellbound, Seed of Destruction y Seed of Infinity.
