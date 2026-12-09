@@ -18,6 +18,11 @@
 
 ## ⏳ Pendiente (en orden)
 - ⬜ **0.5.x · Pendientes de gráficos**: modelo propio de Zombie Lord Crowl (usa el de zombi por ahora), aspecto exacto de cada arma y armadura (ahora una representativa por tipo/grado), aspectos B y S.
+- ⬜ **0.5.1 · Mapas completos**:
+  - Límites reales de cada zona y zonas no caminables (acantilados) según el mapa de alturas del cliente.
+  - Relieve: sombreado por la altura real del terreno.
+  - Objetos del mundo (árboles, rocas, ruinas, casas) renderizados desde sus modelos 3D y colocados como en el juego original (necesita `StaticMeshes` y `MAPS`).
+  - Colisión con muros, rocas grandes y edificios.
 - ⬜ **0.6 · Economía y XP por dificultad**:
   - XP (y adena) multiplicada según la dificultad de cada mapa: zonas de más nivel dan más experiencia, y un bono extra si cazas en una zona por encima de tu nivel. El multiplicador se ve en el mapa de Aden. En el Modo Infinito el multiplicador sube con cada oleada.
   - Buffer de pago (buffs permanentes por nivel con iconos), tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).
