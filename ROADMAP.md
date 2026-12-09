@@ -55,7 +55,8 @@
     - El **brillo/aura de Héroe** alrededor del personaje (con la textura real del cliente).
     - **Skills de Héroe** y acceso a las **armas de Héroe** reales.
   - Si la semana siguiente no lo defiendes, se pierde el rango (como en L2).
-  - **Armas malditas** (Zariche y Akamanah) como evento raro.
+  - **Armas malditas** (Zariche y Akamanah) como evento raro: drop muy poco común que te transforma con su aspecto y skills reales, y sube de etapa con cada kill.
+    - Sin guardias persiguiéndote ni karma. A cambio, el arma dura un tiempo limitado y se va si dejas de matar, como en L2.
 - ⬜ **1.9 · Asedios**: defender o tomar castillos y fortalezas contra oleadas.
 - ⬜ **2.0 · Jefes épicos y Gracia**: Antharas, Valakas, Frintezza y Freya; Hellbound, Seed of Destruction y Seed of Infinity.
 - ⬜ **2.1 · Modo Infinito con subclases acumulativas** (inspirado en el server "La Zona"):
