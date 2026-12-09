@@ -23,9 +23,16 @@
   - Relieve: sombreado por la altura real del terreno.
   - Objetos del mundo (árboles, rocas, ruinas, casas) renderizados desde sus modelos 3D y colocados como en el juego original (necesita `StaticMeshes` y `MAPS`).
   - Colisión con muros, rocas grandes y edificios.
+- ⬜ **0.5.2 · Interfaz original de L2** (texturas reales de L2UI del cliente):
+  - Ventana de estado con CP/HP/MP como la del juego y **barra de atajos de skills** (F1-F12) con sus iconos, recargas y MP.
+  - Ventana de objetivo (nombre, nivel y vida del monstruo o jefe), iconos de buffs con su tiempo y chat de mensajes del sistema.
+  - Minimapa (radar) de la zona.
+  - Ventanas de inventario, skills y personaje con el estilo del cliente.
 - ⬜ **0.6 · Economía y XP por dificultad**:
   - XP (y adena) multiplicada según la dificultad de cada mapa: zonas de más nivel dan más experiencia, y un bono extra si cazas en una zona por encima de tu nivel. El multiplicador se ve en el mapa de Aden. En el Modo Infinito el multiplicador sube con cada oleada.
-  - Buffer de pago (buffs permanentes por nivel con iconos), tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).
+  - **Buffer de pago con la lógica real de L2**: cada buff con sus niveles reales (Might Lv1-3, Haste Lv1-2…), que se desbloquean según tu nivel; duran **60 minutos de juego** y **se pierden al morir**. Más adelante, con subclases, el personaje podrá buffearse solo.
+  - Buffs de Newbie Helper gratis para personajes de nivel bajo.
+  - Tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).
   - **Hierbas** que sueltan los monstruos (Herb of Life, Mana, Power, Alacrity, Critical…) como power-ups temporales, con sus drops reales.
   - **Vitalidad** (sistema de High Five): bono de XP que se gasta cazando y se recupera descansando en la aldea.
 - ⬜ **0.7 · 1ª profesión (Lv 20)**: quest del maestro de clase; Warrior, Human Knight, Rogue.
