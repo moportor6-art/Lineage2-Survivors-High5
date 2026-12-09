@@ -37,8 +37,11 @@ var cam_offset := Vector2.ZERO
 var drops_layer: Node2D
 var enemy_layer: Node2D
 var top_layer: Node2D
+var fx_layer: Node2D
+var fx_tex: Dictionary = {}
 
 var enemies: Array = []
+var corpses: Array = []
 var drops: Array = []
 var arrows: Array = []
 var fx: Array = []
@@ -93,6 +96,12 @@ func _ready() -> void:
 		player.position = Vector2(terrain["start"][0], terrain["start"][1]) * MASK_PX
 	apply_camera()
 
+	fx_layer = Node2D.new()
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	fx_layer.material = add_mat
+	fx_layer.draw.connect(_draw_fx)
+	add_child(fx_layer)
 	top_layer = Node2D.new()
 	top_layer.draw.connect(_draw_top)
 	add_child(top_layer)
@@ -129,6 +138,7 @@ func _process(delta: float) -> void:
 	drops_layer.queue_redraw()
 	enemy_layer.queue_redraw()
 	top_layer.queue_redraw()
+	fx_layer.queue_redraw()
 
 
 func view_size() -> Vector2:
@@ -302,6 +312,8 @@ func spawn_enemy(nid: String, pos: Vector2, boss_def: Dictionary = {}) -> Dictio
 		"shoot_t": randf_range(0.5, 2.0),
 		"boss": is_boss, "flash": 0.0, "knock": Vector2.ZERO, "hit_t": 0.3,
 		"dead": false, "face": 1.0, "anim": randf() * TAU,
+		"spr": ("npc_%s" % nid) if Data.sprites.has("npc_%s" % nid) else "", "atime": randf() * 2.0,
+		"atk_t": 0.0, "dirv": Vector2.RIGHT,
 	}
 	enemies.append(e)
 	return e
@@ -338,10 +350,16 @@ func _update_enemies(delta: float) -> void:
 				e["shoot_t"] = e["atk_cd"] * 1.6
 				arrows.append({"pos": e["pos"], "vel": dir * 300.0, "dmg": e["atk"], "life": 2.5})
 				Audio.sfx("orc_archer_Atk", -12.0, 0.3)
+				e["atk_t"] = 0.5
+				e["atime"] = 0.0
 		e["pos"] += (mv * e["speed"] + e["knock"]) * delta
 		e["knock"] = e["knock"].move_toward(Vector2.ZERO, 900.0 * delta)
 		e["face"] = -1.0 if to.x < 0 else 1.0
 		e["anim"] += delta * 8.0
+		e["atime"] += delta
+		e["atk_t"] = max(0.0, e["atk_t"] - delta)
+		var want: Vector2 = dir if (e["ranged"] or dist < e["radius"] + player.radius + 30.0) else mv
+		e["dirv"] = e["dirv"].lerp(want, clampf(delta * 8.0, 0.0, 1.0))
 		e["flash"] = max(0.0, e["flash"] - delta)
 		var key := Vector2i(floori(e["pos"].x / SEP_CELL), floori(e["pos"].y / SEP_CELL))
 		if grid.has(key):
@@ -362,6 +380,8 @@ func _update_enemies(delta: float) -> void:
 			if e["hit_t"] <= 0.0:
 				player.take_damage(e["atk"])
 				e["hit_t"] = e["atk_cd"]
+				e["atk_t"] = 0.5
+				e["atime"] = 0.0
 		else:
 			e["hit_t"] = min(e["hit_t"] + delta, 0.3)
 
@@ -409,6 +429,7 @@ func damage_enemy(e: Dictionary, power: float, crit_bonus: float = 0.0, kdir: Ve
 	var dmg: float = 70.0 * (st["patk"] + power) / max(e["pdef"], 1.0) * mult * randf_range(0.9, 1.1)
 	if crit:
 		dmg *= st["crit_dmg"]
+		add_fx("hit", e["pos"], Vector2.ZERO, Color(1, 0.9, 0.6), 22.0, 0.25)
 	_apply_damage(e, dmg, crit, kdir, knock)
 
 
@@ -467,9 +488,15 @@ func hit_circle_skill(origin: Vector2, radius: float, power: float, magic: bool,
 func _kill(e: Dictionary) -> void:
 	e["dead"] = true
 	kills += 1
+	if e["spr"] != "":
+		corpses.append({"spr": e["spr"], "pos": e["pos"], "dir": e["dirv"], "t": 0.0,
+			"len": Data.anim_length(e["spr"], "death") + 0.8})
 	if e["sfx"] != "":
 		Audio.sfx(e["sfx"], 0.0 if e["boss"] else -9.0, 0.07)
-	add_fx("death", e["pos"], Vector2.ZERO, e["color"], e["radius"], 0.35)
+	if e["spr"] == "":
+		add_fx("death", e["pos"], Vector2.ZERO, e["color"], e["radius"], 0.35)
+	elif e["boss"]:
+		add_fx("boom", e["pos"], Vector2.ZERO, Color(1, 0.8, 0.5), e["radius"] * 4.0, 0.7)
 	var ad: Array = e["adena"]
 	var amount := randi_range(int(ad[0]), int(ad[1]))
 	if e["boss"]:
@@ -579,7 +606,7 @@ func gain_xp(amount: int) -> void:
 	levels_gained += ups
 	pending_blessings += ups
 	player.refresh_stats(true)
-	add_fx("ring", player.position, Vector2.ZERO, UI.GOLD, 70.0, 0.6)
+	add_fx("levelup", player.position, Vector2.ZERO, Color(0.8, 0.9, 1.0), 90.0, 0.8)
 	hud.message("¡Subiste al nivel %d!" % Data.save["level"], UI.GOLD)
 	Audio.sfx("levelup", 0.0, 0.3, 0.0)
 	var now := Data.learned_skills()
@@ -674,6 +701,11 @@ func _update_fx(delta: float) -> void:
 	for f in fx:
 		f["t"] += delta
 	fx = fx.filter(func(f): return f["t"] < f["dur"])
+	for c in corpses:
+		c["t"] += delta
+	corpses = corpses.filter(func(c): return c["t"] < c["len"])
+	if corpses.size() > 80:
+		corpses = corpses.slice(corpses.size() - 80)
 	for t in texts:
 		t["t"] += delta
 		t["pos"].y -= 40.0 * delta
@@ -735,7 +767,16 @@ func _draw_drops() -> void:
 
 
 func _draw_enemies() -> void:
-	for e in enemies:
+	# cadáveres con su animación de muerte real
+	for c in corpses:
+		var fade := clampf((c["len"] - c["t"]) / 0.8, 0.0, 1.0)
+		Data.draw_sprite(enemy_layer, c["spr"], c["pos"], c["dir"], "death", c["t"], 1.0, Color(1, 1, 1, fade))
+	var sorted_e := enemies.duplicate()
+	sorted_e.sort_custom(func(a, b): return a["pos"].y < b["pos"].y)
+	for e in sorted_e:
+		if e["spr"] != "":
+			_draw_enemy_sprite(e)
+			continue
 		var p: Vector2 = e["pos"]
 		var r: float = e["radius"]
 		var col: Color = e["color"]
@@ -789,6 +830,8 @@ func _draw_top() -> void:
 		top_layer.draw_line(p - dir * 12.0, p, Color("#d8c8a0"), 2.0)
 		top_layer.draw_circle(p, 2.5, Color("#f0f0f0"))
 	for f in fx:
+		if _fx_texture(f["kind"]) != null:
+			continue
 		var k: float = f["t"] / f["dur"]
 		var c: Color = f["color"]
 		c.a *= 1.0 - k
@@ -811,3 +854,77 @@ func _draw_top() -> void:
 		col.a = a
 		top_layer.draw_string_outline(font, t["pos"] - Vector2(60, 0), t["text"], HORIZONTAL_ALIGNMENT_CENTER, 120, t["size"], 4, Color(0, 0, 0, a))
 		top_layer.draw_string(font, t["pos"] - Vector2(60, 0), t["text"], HORIZONTAL_ALIGNMENT_CENTER, 120, t["size"], col)
+
+
+
+## Monstruo con su modelo real de L2 (sprite renderizado en 8 direcciones).
+func _draw_enemy_sprite(e: Dictionary) -> void:
+	var p: Vector2 = e["pos"]
+	var r: float = e["radius"]
+	var bs := 1.35 if e["boss"] else 1.0
+	enemy_layer.draw_set_transform(p + Vector2(0, 2), 0.0, Vector2(1.0, 0.45))
+	enemy_layer.draw_circle(Vector2.ZERO, r * 1.1, Color(0, 0, 0, 0.32))
+	enemy_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var anim := "run"
+	if e["atk_t"] > 0.0:
+		anim = "atk"
+	var mod := Color(1, 1, 1)
+	if e["flash"] > 0.0:
+		mod = Color(2.2, 2.2, 2.2)
+	Data.draw_sprite(enemy_layer, e["spr"], p, e["dirv"], anim, e["atime"], bs, mod)
+	var meta: Dictionary = Data.sprites[e["spr"]]
+	var top: float = float(meta["cell"]) * Data.WORLD_PPU / float(meta["px_per_unit"]) * 0.42 * bs
+	if e["boss"]:
+		enemy_layer.draw_arc(p, r + 6.0, 0, TAU, 32, Color(1, 0.3, 0.2, 0.6), 3.0)
+		enemy_layer.draw_string_outline(font, p + Vector2(-80, -top - 10), e["name"], HORIZONTAL_ALIGNMENT_CENTER, 160, 16, 4, Color.BLACK)
+		enemy_layer.draw_string(font, p + Vector2(-80, -top - 10), e["name"], HORIZONTAL_ALIGNMENT_CENTER, 160, 16, Color("#ff9a7a"))
+	if e["hp"] < e["max_hp"]:
+		var w := maxf(r * 2.0, 24.0)
+		var bp := p + Vector2(-w / 2, -top)
+		enemy_layer.draw_rect(Rect2(bp, Vector2(w, 4)), Color(0, 0, 0, 0.7))
+		enemy_layer.draw_rect(Rect2(bp, Vector2(w * clampf(e["hp"] / e["max_hp"], 0, 1), 4)), Color("#d23a2a"))
+
+
+
+## Efectos con texturas reales del cliente (LineageEffectsTextures), mezcla aditiva.
+const FX_FILES := {"arc": "slash", "impact": "spark", "ring": "ring", "boom": "boom", "hit": "hit", "levelup": "blue_ring", "buff": "circle"}
+
+
+func _fx_texture(kind: String) -> Texture2D:
+	if not FX_FILES.has(kind):
+		return null
+	if not fx_tex.has(kind):
+		var path := "res://assets/fx/%s.png" % FX_FILES[kind]
+		fx_tex[kind] = load(path) if ResourceLoader.exists(path) else null
+	return fx_tex[kind]
+
+
+func _draw_fx() -> void:
+	for f in fx:
+		var tex := _fx_texture(f["kind"])
+		if tex == null:
+			continue
+		var k: float = f["t"] / f["dur"]
+		var c: Color = f["color"]
+		c.a = 1.0 - k
+		var r: float = f["radius"]
+		var pos: Vector2 = f["pos"]
+		match f["kind"]:
+			"arc":
+				var ang: float = f["dir"].angle()
+				fx_layer.draw_set_transform(pos + f["dir"] * r * 0.45, ang, Vector2.ONE)
+				var sz := Vector2(r * 0.7, r * 1.5)
+				fx_layer.draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, c)
+			"ring", "levelup":
+				var s := r * 2.0 * (0.35 + 0.75 * k)
+				fx_layer.draw_set_transform(pos, 0.0, Vector2(1.0, 0.6))
+				fx_layer.draw_texture_rect(tex, Rect2(Vector2(-s, -s) * 0.5, Vector2(s, s)), false, c)
+			"buff":
+				var s2 := r * 2.2
+				fx_layer.draw_set_transform(pos, k * 2.0, Vector2(1.0, 0.55))
+				fx_layer.draw_texture_rect(tex, Rect2(Vector2(-s2, -s2) * 0.5, Vector2(s2, s2)), false, c)
+			_:
+				var s3 := r * 2.0 * (0.6 + 0.6 * k)
+				fx_layer.draw_set_transform(pos, k * 1.5, Vector2.ONE)
+				fx_layer.draw_texture_rect(tex, Rect2(Vector2(-s3, -s3) * 0.5, Vector2(s3, s3)), false, c)
+		fx_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -1,0 +1,778 @@
+{
+ "hf_ng_light_1hs": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.7196607018431067,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_light_2hs": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.81818422757385,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_light_pole": {
+  "cell": 128,
+  "anchor": [
+   64.0,
+   64.0
+  ],
+  "px_per_unit": 1.7027736203260189,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_light_bow": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.8242697301404946,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_light_hand": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.8232053328574416,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_heavy_1hs": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.8097110721120242,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_heavy_2hs": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.793417492903125,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_heavy_pole": {
+  "cell": 128,
+  "anchor": [
+   64.0,
+   64.0
+  ],
+  "px_per_unit": 1.7016408124731832,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_heavy_bow": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.8053636432646103,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_ng_heavy_hand": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.7720975720129077,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_light_1hs": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.7193043470274818,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_light_2hs": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.8172750016109993,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_light_pole": {
+  "cell": 128,
+  "anchor": [
+   64.0,
+   64.0
+  ],
+  "px_per_unit": 1.7006596353005234,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_light_bow": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.822135842365914,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_light_hand": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.8204161549258657,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_heavy_1hs": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.7170603704531557,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_heavy_2hs": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.7063647953234977,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_heavy_pole": {
+  "cell": 128,
+  "anchor": [
+   64.0,
+   64.0
+  ],
+  "px_per_unit": 1.724940855541314,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_heavy_bow": {
+  "cell": 104,
+  "anchor": [
+   52.0,
+   52.0
+  ],
+  "px_per_unit": 1.7052775229637198,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "skill": {
+    "row": 16,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 22,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ },
+ "hf_d_heavy_hand": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.8272250684486946,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 11,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  }
+ }
+}

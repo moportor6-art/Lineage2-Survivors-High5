@@ -23,6 +23,9 @@ var npcs: Dictionary = {}
 var tables: Dictionary = {}
 var zones: Dictionary = {}
 var world: Dictionary = {}
+var sprites: Dictionary = {}
+var _sprite_tex: Dictionary = {}
+const WORLD_PPU := 2.3   # píxeles del mundo por unidad de L2 al dibujar sprites
 var save: Dictionary = {}
 var settings: Dictionary = {"music": true, "sfx": true, "camera": 0}
 var VERSION: String = str(ProjectSettings.get_setting("application/config/version", "0.0"))
@@ -39,6 +42,11 @@ func _ready() -> void:
 	tables = _load_json("res://data/gen/tables.json")
 	zones = _load_json("res://data/zones.json")
 	world = _load_json("res://data/gen/world.json")
+	for f in ["res://data/gen/sprites.json", "res://data/gen/sprites_player.json"]:
+		if FileAccess.file_exists(f):
+			var sd := _load_json(f)
+			for k in sd.keys():
+				sprites[k] = sd[k]
 	_setup_input()
 	_load_settings()
 	load_game()
@@ -489,3 +497,69 @@ func apply_mods_to_stats(s: Dictionary, acc: Dictionary) -> Dictionary:
 			continue
 		s[k] = apply_mod(acc, l2stat, float(s[k]))
 	return s
+
+
+
+# ---------------------------------------------------------------- sprites 3D renderizados
+
+func sprite_tex(key: String) -> Texture2D:
+	if _sprite_tex.has(key):
+		return _sprite_tex[key]
+	var path := "res://assets/sprites/%s.webp" % key
+	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_sprite_tex[key] = t
+	return t
+
+
+## Atlas del Human Fighter según armadura del torso y tipo de arma.
+func player_sprite_key() -> String:
+	var c: String = save["equip"].get("chest", "")
+	var look := "ng_light"
+	if items.has(c):
+		var g: String = items[c]["grade"]
+		var heavy: bool = items[c].get("atype", "") == "HEAVY"
+		if g == "NG":
+			look = "ng_heavy" if heavy else "ng_light"
+		else:
+			look = "d_heavy" if heavy else "d_light"
+	var wt := weapon_type()
+	var group := "1hs"
+	match wt:
+		"BIGSWORD", "BIGBLUNT", "ANCIENTSWORD": group = "2hs"
+		"POLE": group = "pole"
+		"BOW", "CROSSBOW": group = "bow"
+		"FIST", "DUALFIST": group = "hand"
+	var key := "hf_%s_%s" % [look, group]
+	return key if sprites.has(key) else ""
+
+
+## Dibuja un fotograma de un atlas: dir 0..7 (0 = derecha, sentido horario), anim y tiempo.
+func draw_sprite(ci: CanvasItem, key: String, pos: Vector2, dir_vec: Vector2, anim: String, t: float, scale_mult: float = 1.0, modulate: Color = Color.WHITE) -> bool:
+	var meta: Dictionary = sprites.get(key, {})
+	if meta.is_empty():
+		return false
+	var tex := sprite_tex(str(meta.get("file", key)))
+	if tex == null:
+		return false
+	var anims: Dictionary = meta["anims"]
+	if not anims.has(anim):
+		anim = "wait" if anims.has("wait") else anims.keys()[0]
+	var a: Dictionary = anims[anim]
+	var n := int(a["n"])
+	var f := int(t * float(a["fps"]))
+	f = f % n if a["loop"] else mini(f, n - 1)
+	var ang := fposmod(rad_to_deg(dir_vec.angle()), 360.0)
+	var d := int(round(ang / 45.0)) % 8
+	var cell := float(meta["cell"])
+	var s: float = WORLD_PPU / float(meta["px_per_unit"]) * scale_mult
+	var src := Rect2(d * cell, (int(a["row"]) + f) * cell, cell, cell)
+	var size := Vector2(cell, cell) * s
+	ci.draw_texture_rect_region(tex, Rect2(pos - size * 0.5, size), src, modulate)
+	return true
+
+
+func anim_length(key: String, anim: String) -> float:
+	var a: Dictionary = sprites.get(key, {}).get("anims", {}).get(anim, {})
+	if a.is_empty():
+		return 0.0
+	return float(a["n"]) / float(a["fps"])

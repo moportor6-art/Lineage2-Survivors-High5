@@ -11,8 +11,13 @@
   - ✅ 6 modos de cámara con botón: Centrada, Suave, Adelantada, Cerca, Lejos, Inclinada.
   - ✅ Firma fija del APK: se actualiza sin desinstalar.
 
+- ✅ **0.5 · Gráficos reales**:
+  - ✅ Monstruos de las dos zonas renderizados desde sus modelos 3D y animaciones reales (quieto, correr, atacar, morir) en 8 direcciones.
+  - ✅ Human Fighter real con su armadura puesta (NG ligera/pesada, D ligera/pesada) y animaciones por tipo de arma (espada, dos manos, lanza, arco, puños), con el arma en la mano.
+  - ✅ Efectos de golpes, críticos, skills, buffs y subida de nivel con texturas del cliente.
+
 ## ⏳ Pendiente (en orden)
-- ⬜ **0.5 · Gráficos reales**: Human Fighter y monstruos desde sus modelos 3D (caminar, atacar, morir); efectos de skills con texturas del cliente; cámara inclinada con perspectiva real.
+- ⬜ **0.5.x · Pendientes de gráficos**: modelo propio de Zombie Lord Crowl (usa el de zombi por ahora), aspecto exacto de cada arma y armadura (ahora una representativa por tipo/grado), aspectos B y S.
 - ⬜ **0.6 · Economía**: Buffer de pago (buffs permanentes por nivel con iconos), tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).
 - ⬜ **0.7 · 1ª profesión (Lv 20)**: quest del maestro de clase; Warrior, Human Knight, Rogue.
 - ⬜ **0.8 · Todas las razas**: Mystic humano, Elfos, Elfos Oscuros, Orcos, Enanos, Kamael, con su aldea.

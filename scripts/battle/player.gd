@@ -40,6 +40,10 @@ var invincible := false   # solo para pruebas
 var color := Color("#4f8de0")
 var walk := 0.0
 var wtype := "FIST"
+var spr_key := ""
+var anim_name := "wait"
+var anim_t := 0.0
+var action_t := 0.0     # tiempo que queda de la animación de ataque/skill
 
 
 func setup(b: Node2D) -> void:
@@ -67,6 +71,7 @@ func refresh_stats(full_heal: bool) -> void:
 	s["cdr"] = bl["cdr"]
 	stats = s
 	wtype = Data.weapon_type()
+	spr_key = Data.player_sprite_key()
 	skills = Data.active_skills()
 	skill_lv = ls
 	for sid in skills:
@@ -92,8 +97,14 @@ func attack_reach() -> float:
 
 
 func _process(delta: float) -> void:
+	anim_t += delta
 	if dead:
+		if anim_name != "death":
+			anim_name = "death"
+			anim_t = 0.0
+		queue_redraw()
 		return
+	action_t = max(0.0, action_t - delta)
 	var input: Vector2 = battle.hud.get_move_vector()
 	if battle.autopilot:
 		input = battle.autopilot_vector()
@@ -107,6 +118,11 @@ func _process(delta: float) -> void:
 	if input.length() > 0.1:
 		facing = input.normalized()
 		walk += delta * 12.0
+	if action_t <= 0.0:
+		var want := "run" if input.length() > 0.1 else "wait"
+		if want != anim_name:
+			anim_name = want
+			anim_t = 0.0
 
 	hp = min(stats["max_hp"], hp + stats["hp_regen"] * delta)
 	mp = min(stats["max_mp"], mp + stats["mp_regen"] * delta)
@@ -153,7 +169,14 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _play(anim: String) -> void:
+	anim_name = anim
+	anim_t = 0.0
+	action_t = maxf(Data.anim_length(spr_key, anim), 0.25) if spr_key != "" else 0.25
+
+
 func _basic_attack(e: Dictionary, reach: float) -> void:
+	_play("atk")
 	var dir: Vector2 = (e["pos"] - position).normalized()
 	swing_dir = dir
 	facing = dir
@@ -179,7 +202,7 @@ func _cast(sid: String, lvd: Dictionary) -> bool:
 		var dur: float = float(lvd["time"]) if float(lvd["time"]) > 0 else 60.0
 		buffs[sid] = min(dur, 120.0)
 		refresh_stats(false)
-		battle.add_fx("ring", position, Vector2.ZERO, Color("#8fd3ff"), 50.0, 0.4)
+		battle.add_fx("buff", position, Vector2.ZERO, Color(0.7, 0.85, 1.0), 50.0, 0.6)
 		battle.float_text(position + Vector2(0, -34), sk["name"], Color("#8fd3ff"), 16)
 		Audio.sfx("power_strike_cast", -6.0, 0.2)
 		return true
@@ -201,6 +224,7 @@ func _cast(sid: String, lvd: Dictionary) -> bool:
 	swing_dir = dir
 	swing_t = 0.22
 	var power := float(lvd["power"])
+	_play("skill")
 	if area:
 		var r: float = max(float(sk.get("aoe", 150)) * UNIT, 120.0)
 		var center: Vector2 = position if sk["target"].ends_with("AURA") else e["pos"]
@@ -251,6 +275,15 @@ func take_damage(raw_patk: float) -> void:
 
 
 func _draw() -> void:
+	if spr_key != "":
+		draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 16, Color(0, 0, 0, 0.35))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if buffs.size() > 0:
+			draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color(0.55, 0.8, 1.0, 0.45), 2.0)
+		var mod := Color(1, 0.55, 0.55) if hurt_flash > 0.0 else Color.WHITE
+		Data.draw_sprite(self, spr_key, Vector2.ZERO, facing, anim_name, anim_t, 1.0, mod)
+		return
 	var bob := sin(walk) * 2.0
 	draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.0, 0.4))
 	draw_circle(Vector2.ZERO, 14, Color(0, 0, 0, 0.35))

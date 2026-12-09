@@ -1,0 +1,913 @@
+{
+ "npc_18342": {
+  "cell": 88,
+  "anchor": [
+   44.0,
+   44.0
+  ],
+  "px_per_unit": 1.7251099376027126,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.gremlin_m00"
+ },
+ "npc_20003": {
+  "cell": 96,
+  "anchor": [
+   48.0,
+   48.0
+  ],
+  "px_per_unit": 1.7436487196340835,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.goblin_m00"
+ },
+ "npc_20004": {
+  "cell": 96,
+  "anchor": [
+   48.0,
+   48.0
+  ],
+  "px_per_unit": 1.8131916016278236,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.imp_m00"
+ },
+ "npc_20006": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.7863719688169282,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.orc_archer_m00"
+ },
+ "npc_20025": {
+  "cell": 186,
+  "anchor": [
+   93.0,
+   93.0
+  ],
+  "px_per_unit": 1.4328265888885379,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.dark_horror_m00"
+ },
+ "npc_20026": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.7917990874417478,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.zombie_m00"
+ },
+ "npc_20029": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.7917990874417478,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.zombie_m00"
+ },
+ "npc_20033": {
+  "cell": 186,
+  "anchor": [
+   93.0,
+   93.0
+  ],
+  "px_per_unit": 1.4328265888885379,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.dark_horror_m00"
+ },
+ "npc_20054": {
+  "cell": 136,
+  "anchor": [
+   68.0,
+   68.0
+  ],
+  "px_per_unit": 1.7761661298532836,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.spartoi_m00"
+ },
+ "npc_20060": {
+  "cell": 136,
+  "anchor": [
+   68.0,
+   68.0
+  ],
+  "px_per_unit": 1.7761661298532836,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.spartoi_m00"
+ },
+ "npc_20093": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.782858655111542,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.orc_fighter_m00"
+ },
+ "npc_20105": {
+  "cell": 186,
+  "anchor": [
+   93.0,
+   93.0
+  ],
+  "px_per_unit": 1.4328265888885379,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.dark_horror_m00"
+ },
+ "npc_20120": {
+  "cell": 88,
+  "anchor": [
+   44.0,
+   44.0
+  ],
+  "px_per_unit": 1.8109202741820716,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.wolf_m00"
+ },
+ "npc_20130": {
+  "cell": 104,
+  "anchor": [
+   52.0,
+   52.0
+  ],
+  "px_per_unit": 1.7299701028500276,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.orc_m00"
+ },
+ "npc_20132": {
+  "cell": 176,
+  "anchor": [
+   88.0,
+   88.0
+  ],
+  "px_per_unit": 1.726419570744828,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.werewolf_m00"
+ },
+ "npc_20342": {
+  "cell": 176,
+  "anchor": [
+   88.0,
+   88.0
+  ],
+  "px_per_unit": 1.726419570744828,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.werewolf_m00"
+ },
+ "npc_20432": {
+  "cell": 48,
+  "anchor": [
+   24.0,
+   24.0
+  ],
+  "px_per_unit": 2.035426057130909,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.elpy_m00"
+ },
+ "npc_20481": {
+  "cell": 80,
+  "anchor": [
+   40.0,
+   40.0
+  ],
+  "px_per_unit": 1.714526530786386,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.fox_m00"
+ },
+ "npc_20505": {
+  "cell": 176,
+  "anchor": [
+   88.0,
+   88.0
+  ],
+  "px_per_unit": 1.701851142690284,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.vampire_bat_m00"
+ },
+ "npc_20506": {
+  "cell": 96,
+  "anchor": [
+   48.0,
+   48.0
+  ],
+  "px_per_unit": 1.8131916016278236,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.imp_m00"
+ },
+ "npc_20507": {
+  "cell": 96,
+  "anchor": [
+   48.0,
+   48.0
+  ],
+  "px_per_unit": 1.8131916016278236,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.imp_m00"
+ },
+ "npc_20544": {
+  "cell": 80,
+  "anchor": [
+   40.0,
+   40.0
+  ],
+  "px_per_unit": 1.714526530786386,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.fox_m00"
+ },
+ "npc_20545": {
+  "cell": 80,
+  "anchor": [
+   40.0,
+   40.0
+  ],
+  "px_per_unit": 1.714526530786386,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.fox_m00"
+ },
+ "npc_25149": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.7917990874417478,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "alias:zombie_m00 (Zombie_Raid_m00 pendiente)",
+  "file": "npc_25375"
+ },
+ "npc_25375": {
+  "cell": 120,
+  "anchor": [
+   60.0,
+   60.0
+  ],
+  "px_per_unit": 1.7917990874417478,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.zombie_m00"
+ },
+ "npc_27002": {
+  "cell": 112,
+  "anchor": [
+   56.0,
+   56.0
+  ],
+  "px_per_unit": 1.782858655111542,
+  "anims": {
+   "wait": {
+    "row": 0,
+    "n": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "row": 4,
+    "n": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "atk": {
+    "row": 10,
+    "n": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "death": {
+    "row": 16,
+    "n": 6,
+    "fps": 9,
+    "loop": false
+   }
+  },
+  "mesh": "LineageMonsters.orc_fighter_m00"
+ }
+}
