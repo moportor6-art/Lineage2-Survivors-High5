@@ -26,20 +26,32 @@
 - ⬜ **0.6 · Economía y XP por dificultad**:
   - XP (y adena) multiplicada según la dificultad de cada mapa: zonas de más nivel dan más experiencia, y un bono extra si cazas en una zona por encima de tu nivel. El multiplicador se ve en el mapa de Aden. En el Modo Infinito el multiplicador sube con cada oleada.
   - Buffer de pago (buffs permanentes por nivel con iconos), tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).
+  - **Hierbas** que sueltan los monstruos (Herb of Life, Mana, Power, Alacrity, Critical…) como power-ups temporales, con sus drops reales.
+  - **Vitalidad** (sistema de High Five): bono de XP que se gasta cazando y se recupera descansando en la aldea.
 - ⬜ **0.7 · 1ª profesión (Lv 20)**: quest del maestro de clase; Warrior, Human Knight, Rogue.
+  - **SP y maestro de skills**: las skills se aprenden pagando SP y adena, como en L2.
+  - **Tatuajes (Henna)**: dyes de STR/DEX/CON/INT/WIT/MEN para ajustar stats.
 - ⬜ **0.8 · Todas las razas**: Mystic humano, Elfos, Elfos Oscuros, Orcos, Enanos, Kamael, con su aldea.
 - ⬜ **0.9 · 2ª profesión (Lv 40)**: Cruma Tower, Dragon Valley; quests repetibles.
+  - **Kamaloka**: instancias de caza por nivel (perfectas para el survivor).
+  - **Ciclo día/noche**: monstruos que solo salen de noche y bonos nocturnos.
 - ⬜ **1.0 · 3ª profesión (Lv 76)**: raid bosses (Queen Ant, Core, Orfen, Baium…), balance.
+  - **Enchant de skills** (+1 a +30, rutas de poder, costo o duración).
 - ⬜ **1.1 · Bonos de set**: sets completos con su bono (Brigandine, Doom, Dark Crystal, Draconic, Vesper…), joyas épicas.
 - ⬜ **1.2 · Soul Crystals y Special Abilities**; armas S84 (Vesper, Elegia).
+  - **Talismanes y capas** de High Five (más pasivas para el build).
 - ⬜ **1.3 · Enanos artesanos**: Spoil y Crafting con recetas reales.
-- ⬜ **1.4 · Mascotas**: lobo, Strider y Hatchlings que pelean a tu lado.
-- ⬜ **1.5 · Subclase y Noblesse**.
+  - **Pesca** como minijuego en la aldea (cebos, cofres y recompensas).
+- ⬜ **1.4 · Mascotas y transformaciones**: lobo, Strider y Hatchlings que pelean a tu lado; transformaciones de High Five como poder temporal; Wyvern.
+- ⬜ **1.5 · Subclase, Noblesse y Clan**:
+  - Subclase y quest de Noblesse (Blessing of Noblesse).
+  - **Clan**: subir el nivel del clan y aprender sus **habilidades de clan** (pasivas reales); Clan Hall con sus buffs.
 - ⬜ **1.6 · Augmentation y atributos** (fuego, agua, viento, tierra, sagrado, oscuro).
-- ⬜ **1.7 · Catacumbas y Necrópolis (Seven Signs)**: mazmorras por oleadas.
-- ⬜ **1.8 · Olympiad**: duelos contra rivales de la máquina; Héroes y armas de Héroe.
-- ⬜ **1.9 · Asedios**: defender o tomar un castillo contra oleadas.
-- ⬜ **2.0 · Jefes épicos**: Antharas, Valakas, Frintezza y Freya.
+- ⬜ **1.7 · Seven Signs y mazmorras**: Catacumbas y Necrópolis por oleadas, Ancient Adena, Dimensional Rift y Four Sepulchers.
+- ⬜ **1.8 · Olympiad**: duelos contra rivales de la máquina; Héroes, skills y armas de Héroe.
+  - **Armas malditas** (Zariche y Akamanah) como evento raro.
+- ⬜ **1.9 · Asedios**: defender o tomar castillos y fortalezas contra oleadas.
+- ⬜ **2.0 · Jefes épicos y Gracia**: Antharas, Valakas, Frintezza y Freya; Hellbound, Seed of Destruction y Seed of Infinity.
 - ⬜ **2.1 · Modo Infinito con subclases acumulativas** (inspirado en el server "La Zona"):
   - Dificultad sin límite; récord por oleada.
   - Al llegar a **Lv 76** eliges otra clase y vuelves a **Lv 40**; hasta **18 clases**.
