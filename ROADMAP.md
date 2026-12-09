@@ -18,7 +18,9 @@
 
 ## ⏳ Pendiente (en orden)
 - ⬜ **0.5.x · Pendientes de gráficos**: modelo propio de Zombie Lord Crowl (usa el de zombi por ahora), aspecto exacto de cada arma y armadura (ahora una representativa por tipo/grado), aspectos B y S.
-- ⬜ **0.6 · Economía**: Buffer de pago (buffs permanentes por nivel con iconos), tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).
+- ⬜ **0.6 · Economía y XP por dificultad**:
+  - XP (y adena) multiplicada según la dificultad de cada mapa: zonas de más nivel dan más experiencia, y un bono extra si cazas en una zona por encima de tu nivel. El multiplicador se ve en el mapa de Aden. En el Modo Infinito el multiplicador sube con cada oleada.
+  - Buffer de pago (buffs permanentes por nivel con iconos), tienda (pociones, Soulshots, Spiritshots), herrero de enchant (+3 seguro, rotura y cristales, brillo del arma).
 - ⬜ **0.7 · 1ª profesión (Lv 20)**: quest del maestro de clase; Warrior, Human Knight, Rogue.
 - ⬜ **0.8 · Todas las razas**: Mystic humano, Elfos, Elfos Oscuros, Orcos, Enanos, Kamael, con su aldea.
 - ⬜ **0.9 · 2ª profesión (Lv 40)**: Cruma Tower, Dragon Valley; quests repetibles.
